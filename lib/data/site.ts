@@ -51,11 +51,11 @@ export type CaseWalkthrough = {
 };
 
 export const SITE_CONFIG = {
-  brand: "Elsewhere",
-  fullName: "Elsewhere Bangladesh",
+  brand: "Overseas Mentor",
+  fullName: "Overseas Mentor",
   tagline: "International Education Advisory — India & Malaysia",
-  baseUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://elsewhere-bd.vercel.app",
-  email: "advisors@elsewherebd.com",
+  baseUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://overseas-mentor.vercel.app",
+  email: "advisors@overseasmentor.com",
   phone: "+880 1700-000000",
   whatsappDigits: "8801700000000",
   office: "House 14, Road 11, Banani, Dhaka 1213, Bangladesh",

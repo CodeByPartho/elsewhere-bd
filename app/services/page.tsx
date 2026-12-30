@@ -5,7 +5,7 @@ import { ArrowUpRightIcon } from "@/components/Icons";
 import { services } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Advisory Services — Elsewhere Bangladesh",
+  title: "Advisory Services — Overseas Mentor",
   description:
     "Profile evaluation, course shortlisting, portal applications, scholarship strategy, IVAC/EMGS visa guidance, and pre-departure preparation.",
 };

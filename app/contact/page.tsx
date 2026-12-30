@@ -6,7 +6,7 @@ import { ArrowUpRightIcon } from "@/components/Icons";
 import { SITE_CONFIG } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Contact — Elsewhere Bangladesh",
+  title: "Contact — Overseas Mentor",
   description:
     "Contact our Dhaka international education advisory team with questions about studying in India or Malaysia.",
 };

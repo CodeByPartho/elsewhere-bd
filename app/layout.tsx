@@ -14,8 +14,8 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.baseUrl),
   title: {
-    default: "Elsewhere Bangladesh | Study in India & Malaysia — 100 Verified Universities",
-    template: "%s | Elsewhere Bangladesh",
+    default: "Overseas Mentor | Study in India & Malaysia — 100 Verified Universities",
+    template: "%s | Overseas Mentor",
   },
   description:
     "Independent international education advisory in Dhaka helping Bangladeshi students compare 100 verified universities, 60 programs, scholarships, and BDT study budgets across India and Malaysia.",
@@ -23,13 +23,13 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     siteName: SITE_CONFIG.fullName,
-    title: "Elsewhere Bangladesh | Study in India & Malaysia",
+    title: "Overseas Mentor | Study in India & Malaysia",
     description:
       "Compare 100 verified Indian and Malaysian universities, 60 programs, ICCR & MIS scholarships, and BDT budgets for students in Bangladesh.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Elsewhere Bangladesh | Study in India & Malaysia",
+    title: "Overseas Mentor | Study in India & Malaysia",
     description:
       "100 verified universities, 60 programs, scholarships, and visa guides for Bangladeshi students.",
   },

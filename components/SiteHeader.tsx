@@ -68,7 +68,7 @@ export default function SiteHeader() {
     <>
       <header className="site-header" ref={headerRef}>
         <div className="wrap site-header__inner">
-          <Link className="brand" href="/" aria-label="Elsewhere Bangladesh home">
+          <Link className="brand" href="/" aria-label="Overseas Mentor home">
             <span className="brand-mark" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
                 <rect width="24" height="24" rx="6" fill="#111C1A" />
@@ -82,7 +82,7 @@ export default function SiteHeader() {
               </svg>
             </span>
             <span className="brand-text">
-              elsewhere<span>.</span>
+              Overseas Mentor<span>.</span>
             </span>
           </Link>
 

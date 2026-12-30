@@ -21,7 +21,7 @@ export default function SiteFooter() {
                 </svg>
               </span>
               <span className="brand-text">
-                elsewhere<span>.</span>
+                Overseas Mentor<span>.</span>
               </span>
             </Link>
             <p className="footer-copy">
@@ -66,7 +66,7 @@ export default function SiteFooter() {
             <div>
               <p className="eyebrow">Advisory</p>
               <div className="footer-col-links">
-                <Link href="/about">About Elsewhere BD</Link>
+                <Link href="/about">About Overseas Mentor</Link>
                 <Link href="/stories">Pathway Case Studies</Link>
                 <Link href="/book-consultation">Book Consultation</Link>
                 <Link href="/contact">Contact Desk</Link>

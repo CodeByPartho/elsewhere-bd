@@ -23,7 +23,7 @@ type StoredInquiry = InquiryPayload & {
 function generateReferenceId(): string {
   const year = new Date().getFullYear();
   const rand = Math.floor(100000 + Math.random() * 900000);
-  return `ELW-${year}-${rand}`;
+  return `OM-${year}-${rand}`;
 }
 
 export async function POST(request: Request) {
@@ -129,7 +129,7 @@ export async function POST(request: Request) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: process.env.RESEND_FROM_EMAIL || "Elsewhere Bangladesh <onboarding@resend.dev>",
+          from: process.env.RESEND_FROM_EMAIL || "Overseas Mentor <onboarding@resend.dev>",
           to: [advisorEmail],
           reply_to: email,
           subject,

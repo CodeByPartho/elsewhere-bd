@@ -8,7 +8,7 @@ import { SITE_CONFIG } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Book a Free Study Abroad Consultation",
   description:
-    "Schedule an online or Banani Dhaka profile review with an Elsewhere Bangladesh advisor covering India and Malaysia admissions.",
+    "Schedule an online or Banani Dhaka profile review with an Overseas Mentor advisor covering India and Malaysia admissions.",
 };
 
 export default function BookConsultationPage() {

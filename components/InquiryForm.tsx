@@ -154,14 +154,14 @@ export default function InquiryForm({
     const fmt = (d: Date) =>
       d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
     const summary = eventTitle
-      ? `Elsewhere BD: ${eventTitle}`
-      : `Elsewhere BD Study Consultation (${result.referenceId})`;
+      ? `Overseas Mentor: ${eventTitle}`
+      : `Overseas Mentor Study Consultation (${result.referenceId})`;
     const ics = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//Elsewhere Bangladesh//Consultancy//EN",
+      "PRODID:-//Overseas Mentor//Consultancy//EN",
       "BEGIN:VEVENT",
-      `UID:${result.referenceId}@elsewherebd.com`,
+      `UID:${result.referenceId}@overseasmentor.com`,
       `DTSTAMP:${fmt(new Date())}`,
       `DTSTART:${fmt(startDate)}`,
       `DTEND:${fmt(endDate)}`,
@@ -176,7 +176,7 @@ export default function InquiryForm({
 
   if (result) {
     const waText = encodeURIComponent(
-      `Hello Elsewhere Bangladesh, I just submitted ${mode} request ${result.referenceId} (${name}, interested in ${destination}).`
+      `Hello Overseas Mentor, I just submitted ${mode} request ${result.referenceId} (${name}, interested in ${destination}).`
     );
     const mailtoHref = `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(
       `[${result.referenceId}] ${mode === "event" ? eventTitle || "Event Registration" : "Study Abroad Enquiry"}`

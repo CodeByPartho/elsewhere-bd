@@ -5,9 +5,9 @@ import { ArrowUpRightIcon, ShieldCheckIcon } from "@/components/Icons";
 import { courses, scholarships, SITE_CONFIG, universities } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "About Elsewhere Bangladesh",
+  title: "About Overseas Mentor",
   description:
-    "How Elsewhere Bangladesh helps students research accredited Indian and Malaysian universities using verified official sources.",
+    "How Overseas Mentor helps students research accredited Indian and Malaysian universities using verified official sources.",
 };
 
 export default function AboutPage() {
@@ -22,9 +22,9 @@ export default function AboutPage() {
         </h1>
         <p className="lead">
           Choosing an overseas degree is one of the largest academic and
-          financial decisions a Bangladeshi family makes. We built Elsewhere
-          Bangladesh so students can verify accreditations, official portals,
-          and full BDT budgets before committing to any application.
+          financial decisions a Bangladeshi family makes. We built Overseas
+          Mentor so students can verify accreditations, official portals, and
+          full BDT budgets before committing to any application.
         </p>
       </header>
 

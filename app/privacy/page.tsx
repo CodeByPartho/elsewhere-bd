@@ -3,9 +3,9 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { SITE_CONFIG } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Elsewhere Bangladesh",
+  title: "Privacy Policy — Overseas Mentor",
   description:
-    "How Elsewhere Bangladesh collects, stores, and protects student enquiry and consultation data.",
+    "How Overseas Mentor collects, stores, and protects student enquiry and consultation data.",
 };
 
 export default function PrivacyPage() {

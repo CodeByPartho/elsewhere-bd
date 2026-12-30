@@ -23,13 +23,16 @@ type ShortlistContextValue = {
   clearAll: () => void;
 };
 
-const STORAGE_KEY = "elsewhere-bd-shortlist-v2";
+const STORAGE_KEY = "overseas-mentor-shortlist-v1";
+const LEGACY_STORAGE_KEY = "elsewhere-bd-shortlist-v2";
 
 const ShortlistContext = createContext<ShortlistContextValue | null>(null);
 
 function readStorage(): ShortlistState {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(STORAGE_KEY) ??
+      window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return { courses: [], universities: [] };
     const parsed = JSON.parse(raw) as Partial<ShortlistState>;
     return {
