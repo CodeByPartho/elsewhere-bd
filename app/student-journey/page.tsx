@@ -1,64 +1,70 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import Reveal from "@/components/Reveal";
+import { ArrowUpRightIcon } from "@/components/Icons";
 import { studentJourney } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Student Journey",
+  title: "6-Stage Study Abroad Application Roadmap",
   description:
-    "Follow the six clear stages from exploring India and Malaysia through pre-departure preparation.",
+    "Step-by-step guide for Bangladeshi students planning undergraduate or postgraduate study in India and Malaysia.",
 };
 
 export default function StudentJourneyPage() {
   return (
-    <main className="wrap">
-      <Breadcrumbs items={[{ label: "Student journey" }]} />
+    <main className="wrap" style={{ paddingBottom: "4.5rem" }}>
+      <Breadcrumbs items={[{ label: "Student Journey" }]} />
 
-      <section className="page-hero">
-        <p className="eyebrow">Your study-abroad journey</p>
+      <header className="page-header">
+        <p className="eyebrow">6-Stage Roadmap</p>
         <h1>
-          A big plan, broken into <em>six clear steps.</em>
+          From early research to <em>campus arrival.</em>
         </h1>
-        <p className="hero-intro">
-          Open any stage below to see specific action items, linked tools,
-          planning resources, and support services for students in Bangladesh.
+        <p className="lead">
+          Each stage breaks down what Bangladeshi students and families need to
+          verify—linking directly to our university directory, BDT calculator,
+          scholarship listings, and visa guides.
         </p>
-      </section>
+      </header>
 
-      <section className="section">
-        <div className="card-grid">
-          {studentJourney.map((step) => (
-            <Reveal key={step.slug}>
-              <article className="content-card">
-                <p className="eyebrow" style={{ color: "var(--blue)" }}>
-                  Stage {step.number}
-                </p>
-                <h2>
-                  <Link href={`/student-journey/${step.slug}`}>
-                    {step.title}
-                  </Link>
-                </h2>
-                <p className="muted-text">{step.summary}</p>
-                <div className="tag-row">
-                  {step.actions.map((action) => (
-                    <span className="pill" key={action}>
-                      {action}
-                    </span>
-                  ))}
-                </div>
-                <Link
-                  className="text-link"
-                  href={`/student-journey/${step.slug}`}
-                  style={{ marginTop: "auto" }}
-                >
-                  Open stage guide <span aria-hidden="true">↗</span>
-                </Link>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      <div className="grid-2">
+        {studentJourney.map((step) => (
+          <article
+            className="surface-card surface-card--interactive"
+            key={step.slug}
+          >
+            <p className="eyebrow" style={{ marginBottom: "0.45rem" }}>
+              Stage {step.number} of 06
+            </p>
+            <h2 className="card-title" style={{ fontSize: "1.4rem" }}>
+              <Link href={`/student-journey/${step.slug}`}>{step.title}</Link>
+            </h2>
+            <p className="card-desc">{step.summary}</p>
+            <div className="tag-row" style={{ marginTop: 0 }}>
+              {step.actions.map((a) => (
+                <span className="pill" key={a}>
+                  {a}
+                </span>
+              ))}
+            </div>
+            <div className="card-footer">
+              <Link
+                className="text-link"
+                href={`/student-journey/${step.slug}`}
+              >
+                Open stage checklist <ArrowUpRightIcon size={14} />
+              </Link>
+              <Link
+                className="text-link"
+                href={step.primaryTool.href}
+                style={{ color: "var(--muted)", fontSize: "0.8rem" }}
+              >
+                {step.primaryTool.label} →
+              </Link>
+            </div>
+          </article>
+        ))}
+      </div>
     </main>
   );
 }

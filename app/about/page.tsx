@@ -1,67 +1,93 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import DemoNotice from "@/components/DemoNotice";
+import { ArrowUpRightIcon, ShieldCheckIcon } from "@/components/Icons";
+import { courses, scholarships, SITE_CONFIG, universities } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "About Us",
+  title: "About Elsewhere Bangladesh",
   description:
-    "About Elsewhere Bangladesh and our transparent approach to verified study-abroad information.",
+    "How Elsewhere Bangladesh helps students research accredited Indian and Malaysian universities using verified official sources.",
 };
 
 export default function AboutPage() {
   return (
-    <main className="wrap">
+    <main className="wrap" style={{ paddingBottom: "4.5rem" }}>
       <Breadcrumbs items={[{ label: "About" }]} />
 
-      <section className="page-hero">
-        <p className="eyebrow">About us</p>
+      <header className="page-header">
+        <p className="eyebrow">About {SITE_CONFIG.fullName}</p>
         <h1>
-          Meet the people behind the <em>guidance.</em>
+          Transparent admissions advice built on <em>verified data.</em>
         </h1>
-        <p className="hero-intro">
-          Introduce your consultancy, your advisors, your verified Bangladesh
-          office locations, and the exact scope of support you offer to students
-          exploring India and Malaysia.
+        <p className="lead">
+          Choosing an overseas degree is one of the largest academic and
+          financial decisions a Bangladeshi family makes. We built Elsewhere
+          Bangladesh so students can verify accreditations, official portals,
+          and full BDT budgets before committing to any application.
         </p>
-        <DemoNotice message="Starter placeholder copy: replace with your real organization story, team bios, and approved photos before publishing." />
-      </section>
+      </header>
 
-      <section className="section">
-        <div className="card-grid">
-          <article className="content-card">
-            <p className="eyebrow" style={{ color: "var(--blue)" }}>
-              01 · Our approach
-            </p>
-            <h2>Verified information first</h2>
-            <p className="muted-text">
-              Every course, university, scholarship, cost estimate, and event
-              should be linked to an official source and dated with a
-              &ldquo;last verified&rdquo; timestamp before going live.
-            </p>
-          </article>
+      <div className="grid-3" style={{ marginBottom: "2.2rem" }}>
+        <article className="surface-card">
+          <p className="eyebrow">01 · Direct Verification</p>
+          <h2 className="card-title" style={{ marginTop: "0.45rem" }}>
+            {universities.length} official university links
+          </h2>
+          <p className="card-desc" style={{ marginBottom: 0 }}>
+            Every institution in our directory—50 in India and 50 in
+            Malaysia—links directly to its verified official portal alongside
+            UGC/NAAC or MOHE/MQA accreditation context.
+          </p>
+        </article>
 
-          <article className="content-card">
-            <p className="eyebrow" style={{ color: "var(--blue)" }}>
-              02 · Launch checklist
-            </p>
-            <h2>Replacing demo records in lib/content.ts</h2>
-            <p className="muted-text">
-              Populate verified officialUrl links, entry criteria, local
-              tuition currencies with BDT exchange-rate dates, real event dates,
-              and connected booking/contact form endpoints, then disable{" "}
-              <code>demoMode.enabled</code>.
-            </p>
-          </article>
-        </div>
+        <article className="surface-card">
+          <p className="eyebrow">02 · Honest Cost Clarity</p>
+          <h2 className="card-title" style={{ marginTop: "0.45rem" }}>
+            BDT &amp; local-currency transparency
+          </h2>
+          <p className="card-desc" style={{ marginBottom: 0 }}>
+            We show approximate annual tuition in INR/MYR alongside indicative
+            BDT equivalents, separating tuition from housing, flights, and
+            visa outlays so families never face surprise costs.
+          </p>
+        </article>
 
-        <div className="hero-actions" style={{ marginTop: "2rem" }}>
-          <Link className="button button-dark" href="/book-consultation">
-            Book a consultation ↗
-          </Link>
-          <Link className="button button-outline" href="/services">
-            Explore student services
-          </Link>
+        <article className="surface-card">
+          <p className="eyebrow">03 · Student-First Process</p>
+          <h2 className="card-title" style={{ marginTop: "0.45rem" }}>
+            {courses.length} programs &amp; {scholarships.length} funding routes
+          </h2>
+          <p className="card-desc" style={{ marginBottom: 0 }}>
+            From ICCR Suborno Jayanti and Malaysia MIS to UK/Australian branch
+            campuses, we compare public and private routes objectively based on
+            your academic profile.
+          </p>
+        </article>
+      </div>
+
+      <section className="dark-panel">
+        <div className="journey-split" style={{ alignItems: "center" }}>
+          <div>
+            <span className="verified-chip" style={{ marginBottom: "0.8rem" }}>
+              <ShieldCheckIcon size={14} /> Editorial Standard
+            </span>
+            <h2 style={{ fontSize: "clamp(1.7rem, 3vw, 2.4rem)", marginBottom: "0.6rem" }}>
+              Ready to evaluate your academic profile?
+            </h2>
+            <p style={{ marginBottom: 0 }}>
+              Visit our Banani advisory desk or schedule an online Zoom session
+              with your parents to compare shortlists.
+            </p>
+          </div>
+          <div className="actions-row" style={{ marginTop: 0, justifyContent: "flex-end" }}>
+            <Link className="button button-light" href="/book-consultation">
+              Book Consultation <ArrowUpRightIcon size={15} />
+            </Link>
+            <Link className="button button-outline" href="/universities" style={{ background: "transparent", color: "#fff", borderColor: "rgba(255,255,255,0.3)" }}>
+              Browse 100 Universities
+            </Link>
+          </div>
         </div>
       </section>
     </main>

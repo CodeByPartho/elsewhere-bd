@@ -4,9 +4,9 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import ScholarshipFinderClient from "./ScholarshipFinderClient";
 
 export const metadata: Metadata = {
-  title: "Find a Scholarship",
+  title: "Scholarships for Bangladeshi Students — India & Malaysia",
   description:
-    "Search illustrative demo scholarship listings for students in Bangladesh exploring India and Malaysia.",
+    "Compare ICCR Suborno Jayanti, Study in India fee waivers, Malaysia MIS & MTCP, and university merit scholarships with verified official portal links.",
 };
 
 export default function ScholarshipsPage() {
@@ -17,8 +17,8 @@ export default function ScholarshipsPage() {
       </div>
       <Suspense
         fallback={
-          <div className="wrap page-hero">
-            <p className="muted-text">Loading scholarship finder…</p>
+          <div className="wrap page-header">
+            <p className="muted-text">Loading scholarships…</p>
           </div>
         }
       >

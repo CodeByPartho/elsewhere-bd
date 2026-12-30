@@ -3,14 +3,24 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { demoMode, siteNavigation } from "@/lib/content";
+import { siteNavigation } from "@/lib/content";
 import { useShortlist } from "@/lib/shortlist";
+import CommandSearch from "@/components/CommandSearch";
+import {
+  ArrowUpRightIcon,
+  BookmarkIcon,
+  ChevronDownIcon,
+  CloseIcon,
+  MenuIcon,
+  SearchIcon,
+} from "@/components/Icons";
 
 export default function SiteHeader() {
   const pathname = usePathname();
   const { totalSaved } = useShortlist();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -20,7 +30,12 @@ export default function SiteHeader() {
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+        setOpenMenu(null);
+        setMobileOpen(false);
+      } else if (e.key === "Escape") {
         setOpenMenu(null);
         setMobileOpen(false);
       }
@@ -40,136 +55,172 @@ export default function SiteHeader() {
 
   return (
     <>
-      {demoMode.enabled && (
-        <div className="top-demo-bar" role="region" aria-label="Demo site notice">
-          <div className="wrap top-demo-bar__inner">
-            <span>
-              <strong>Demo mode:</strong> {demoMode.label}
+      <header className="site-header" ref={headerRef}>
+        <div className="wrap site-header__inner">
+          <Link className="brand" href="/" aria-label="Elsewhere Bangladesh home">
+            <span className="brand-mark" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <rect width="24" height="24" rx="6" fill="#111C1A" />
+                <path
+                  d="M7 12h10M12 7l5 5-5 5"
+                  stroke="#C9E952"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </span>
-            <Link href="/about">Learn about replacing demo data →</Link>
-          </div>
-        </div>
-      )}
+            <span className="brand-text">
+              elsewhere<span>.</span>
+            </span>
+          </Link>
 
-      <header className="site-header wrap" ref={headerRef}>
-        <Link className="brand" href="/" aria-label="Elsewhere Bangladesh home">
-          elsewhere<span>.</span>
-        </Link>
+          <nav className="main-nav" aria-label="Primary navigation">
+            {siteNavigation.map((group) =>
+              group.children.length > 0 ? (
+                <div className="nav-group" key={group.label}>
+                  <button
+                    type="button"
+                    className={`nav-trigger ${
+                      openMenu === group.label ? "is-open" : ""
+                    }`}
+                    aria-expanded={openMenu === group.label}
+                    onClick={() =>
+                      setOpenMenu((prev) =>
+                        prev === group.label ? null : group.label
+                      )
+                    }
+                  >
+                    <span>{group.label}</span>
+                    <ChevronDownIcon size={14} className="nav-chevron" />
+                  </button>
 
-        <nav className="main-nav" aria-label="Main navigation">
-          {siteNavigation.map((group) =>
-            group.children.length > 0 ? (
-              <div className="nav-group" key={group.label}>
-                <button
-                  type="button"
-                  className="nav-trigger"
-                  aria-expanded={openMenu === group.label}
-                  onClick={() =>
-                    setOpenMenu((prev) =>
-                      prev === group.label ? null : group.label
-                    )
-                  }
+                  {openMenu === group.label && (
+                    <div className="mega-menu" role="menu">
+                      {group.children.map((item) => (
+                        <Link
+                          href={item.href}
+                          key={item.href}
+                          role="menuitem"
+                          className={`mega-item ${
+                            pathname === item.href ? "is-active" : ""
+                          }`}
+                        >
+                          <div>
+                            <strong>{item.label}</strong>
+                            {"desc" in item && item.desc && (
+                              <small>{item.desc}</small>
+                            )}
+                          </div>
+                          <ArrowUpRightIcon size={14} />
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  href={group.href}
+                  key={group.label}
+                  className={pathname === group.href ? "is-active-link" : ""}
                 >
-                  {group.label} <span aria-hidden="true">⌄</span>
-                </button>
-
-                {openMenu === group.label && (
-                  <div className="mega-menu" role="menu">
-                    {group.children.map((item) => (
-                      <Link
-                        href={item.href}
-                        key={item.href}
-                        role="menuitem"
-                        className={pathname === item.href ? "is-active" : ""}
-                      >
-                        {item.label}
-                        <span aria-hidden="true">↗</span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ) : (
-              <Link
-                href={group.href}
-                key={group.label}
-                className={pathname === group.href ? "is-active-link" : ""}
-              >
-                {group.label}
-              </Link>
-            )
-          )}
-        </nav>
-
-        <div className="header-utilities">
-          <Link
-            href="/search"
-            className="util-link"
-            aria-label="Search site"
-            title="Search site"
-          >
-            Search
-          </Link>
-          <Link href="/saved" className="util-link util-link--saved">
-            Saved
-            {totalSaved > 0 && (
-              <span className="saved-count" aria-label={`${totalSaved} saved items`}>
-                {totalSaved}
-              </span>
+                  {group.label}
+                </Link>
+              )
             )}
-          </Link>
-          <Link className="button button-dark nav-cta" href="/book-consultation">
-            Book a consultation <span aria-hidden="true">↗</span>
-          </Link>
-          <button
-            type="button"
-            className="mobile-toggle"
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav-drawer"
-            onClick={() => setMobileOpen((prev) => !prev)}
-          >
-            {mobileOpen ? "Close ✕" : "Menu ☰"}
-          </button>
+          </nav>
+
+          <div className="header-utilities">
+            <button
+              type="button"
+              className="search-trigger"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Open quick search (Ctrl+K)"
+            >
+              <SearchIcon size={15} />
+              <span className="search-trigger__text">Search</span>
+              <kbd className="kbd">⌘K</kbd>
+            </button>
+
+            <Link
+              href="/saved"
+              className={`util-link ${totalSaved > 0 ? "util-link--has-items" : ""}`}
+              aria-label={`Saved shortlist (${totalSaved} items)`}
+            >
+              <BookmarkIcon size={15} filled={totalSaved > 0} />
+              <span className="util-link__label">Saved</span>
+              {totalSaved > 0 && <span className="saved-count">{totalSaved}</span>}
+            </Link>
+
+            <Link className="button button-dark nav-cta" href="/book-consultation">
+              <span>Book Consultation</span>
+              <ArrowUpRightIcon size={15} />
+            </Link>
+
+            <button
+              type="button"
+              className="mobile-toggle"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-drawer"
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              onClick={() => setMobileOpen((prev) => !prev)}
+            >
+              {mobileOpen ? <CloseIcon size={18} /> : <MenuIcon size={18} />}
+            </button>
+          </div>
         </div>
 
         {mobileOpen && (
           <div id="mobile-nav-drawer" className="mobile-drawer">
-            {siteNavigation.map((group) => (
-              <div className="mobile-drawer__group" key={group.label}>
-                {group.children.length > 0 ? (
-                  <>
-                    <p className="eyebrow">{group.label}</p>
+            <div className="wrap mobile-drawer__inner">
+              {siteNavigation.map((group) => (
+                <div className="mobile-drawer__group" key={group.label}>
+                  {group.children.length > 0 ? (
+                    <>
+                      <p className="eyebrow">{group.label}</p>
+                      <div className="mobile-drawer__links">
+                        {group.children.map((item) => (
+                          <Link href={item.href} key={item.href}>
+                            <span>{item.label}</span>
+                            <ArrowUpRightIcon size={14} />
+                          </Link>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
                     <div className="mobile-drawer__links">
-                      {group.children.map((item) => (
-                        <Link href={item.href} key={item.href}>
-                          {item.label} <span>↗</span>
-                        </Link>
-                      ))}
+                      <Link href={group.href}>
+                        <span>{group.label}</span>
+                        <ArrowUpRightIcon size={14} />
+                      </Link>
                     </div>
-                  </>
-                ) : (
-                  <div className="mobile-drawer__links">
-                    <Link href={group.href}>
-                      {group.label} <span>↗</span>
-                    </Link>
-                  </div>
-                )}
+                  )}
+                </div>
+              ))}
+              <div className="mobile-drawer__actions">
+                <button
+                  type="button"
+                  className="button button-outline"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    setSearchOpen(true);
+                  }}
+                >
+                  <SearchIcon size={15} /> Quick Search
+                </button>
+                <Link className="button button-outline" href="/saved">
+                  <BookmarkIcon size={15} /> Saved ({totalSaved})
+                </Link>
+                <Link className="button button-dark" href="/book-consultation">
+                  Book Consultation <ArrowUpRightIcon size={15} />
+                </Link>
               </div>
-            ))}
-            <div className="mobile-drawer__actions">
-              <Link className="button button-light" href="/search">
-                Site search
-              </Link>
-              <Link className="button button-light" href="/saved">
-                Saved &amp; Compare ({totalSaved})
-              </Link>
-              <Link className="button button-dark" href="/book-consultation">
-                Book a consultation ↗
-              </Link>
             </div>
           </div>
         )}
       </header>
+
+      <CommandSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );
 }

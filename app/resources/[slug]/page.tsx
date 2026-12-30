@@ -2,32 +2,28 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import DemoNotice from "@/components/DemoNotice";
+import { ArrowUpRightIcon, ExternalLinkIcon } from "@/components/Icons";
 import { getResource, resources } from "@/lib/content";
+
+type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
   return resources.map((res) => ({ slug: res.slug }));
 }
 
-export function generateMetadata({
-  params,
-}: {
-  params: { slug: string };
-}): Metadata {
-  const res = getResource(params.slug);
-  if (!res) return { title: "Resource not found" };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const res = getResource(slug);
+  if (!res) return { title: "Guide not found" };
   return {
     title: res.title,
     description: res.summary,
   };
 }
 
-export default function ResourceDetailPage({
-  params,
-}: {
-  params: { slug: string };
-}) {
-  const res = getResource(params.slug);
+export default async function ResourceDetailPage({ params }: Props) {
+  const { slug } = await params;
+  const res = getResource(slug);
   if (!res) notFound();
 
   const related = resources
@@ -35,89 +31,98 @@ export default function ResourceDetailPage({
     .sort((a, b) =>
       a.category === res.category ? -1 : b.category === res.category ? 1 : 0
     )
-    .slice(0, 3);
+    .slice(0, 4);
 
   return (
     <main className="wrap">
       <Breadcrumbs
         items={[
-          { label: "Resources", href: "/resources" },
+          { label: "Guides & Checklists", href: "/resources" },
           { label: res.title },
         ]}
       />
 
-      <section className="page-hero">
+      <header className="page-header">
         <p className="eyebrow">
-          {res.category} · {res.readTime} read
+          {res.category} · {res.readTime} read · Updated {res.updatedAt}
         </p>
         <h1>{res.title}</h1>
-        <p className="hero-intro">{res.summary}</p>
-        <DemoNotice
-          compact
-          message="Demo guide outline: replace with full verified editorial copy, review dates, and links to official government/university sources before launch."
-        />
-      </section>
+        <p className="lead">{res.summary}</p>
+      </header>
 
       <section className="detail-layout">
-        <article className="content-card">
-          <p className="eyebrow">Guide sections</p>
-          <h2>Step-by-step checklist</h2>
-          <ul className="step-list">
-            {res.sections.map((sectionTitle, idx) => (
-              <li key={sectionTitle}>
-                <span className="step-num">0{idx + 1}</span>
-                <div>
-                  <strong>{sectionTitle}</strong>
-                  <p className="muted-text" style={{ marginBottom: 0 }}>
-                    Use this section to document confirmed, dated guidance for{" "}
-                    {sectionTitle.toLowerCase()}, linking directly to official
-                    institutional or government pages where rules may change.
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
+        <article className="surface-card article-prose">
+          {res.sections.map((section) => (
+            <div className="article-section" key={section.heading}>
+              <h2>{section.heading}</h2>
+              <p>{section.body}</p>
+              {section.bullets && (
+                <ul>
+                  {section.bullets.map((b) => (
+                    <li key={b}>{b}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
 
-          <div className="hero-actions">
-            <Link className="button button-dark" href="/courses">
-              Open Course Finder ↗
-            </Link>
-            <Link className="button button-outline" href="/student-journey">
-              View Student Journey
-            </Link>
-          </div>
+          {res.officialLinks && res.officialLinks.length > 0 && (
+            <div
+              style={{
+                paddingTop: "1rem",
+                borderTop: "1px solid var(--border)",
+              }}
+            >
+              <p className="eyebrow" style={{ marginBottom: "0.6rem" }}>
+                Verified Official References
+              </p>
+              <div className="actions-row" style={{ marginTop: 0 }}>
+                {res.officialLinks.map((lnk) => (
+                  <a
+                    key={lnk.url}
+                    className="button button-outline button-sm"
+                    href={lnk.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {lnk.label} <ExternalLinkIcon size={13} />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </article>
 
         <aside className="detail-sidebar">
-          <div className="sidebar-card">
-            <p className="eyebrow" style={{ color: "var(--blue)" }}>
-              Related guides
+          <div className="dark-panel" style={{ padding: "1.4rem" }}>
+            <p className="eyebrow">Need Personalized Answers?</p>
+            <h3 style={{ fontSize: "1.2rem", margin: "0.45rem 0 0.5rem" }}>
+              Walk through this checklist with an advisor.
+            </h3>
+            <p style={{ fontSize: "0.86rem", marginBottom: "1rem" }}>
+              Book a free online or Banani office session to review your exact
+              documents and timeline.
             </p>
-            <h3>Keep reading</h3>
+            <Link
+              className="button button-light button-sm"
+              href={`/book-consultation?topic=${encodeURIComponent(res.title)}`}
+            >
+              Book Consultation <ArrowUpRightIcon size={14} />
+            </Link>
+          </div>
+
+          <div className="surface-card">
+            <p className="eyebrow">Related Guides</p>
+            <h3 style={{ fontSize: "1.1rem", margin: "0.35rem 0 0.7rem" }}>
+              Continue reading
+            </h3>
             <div className="footer-col-links">
               {related.map((item) => (
                 <Link key={item.slug} href={`/resources/${item.slug}`}>
-                  {item.title} ↗
+                  {item.title}
                 </Link>
               ))}
             </div>
-          </div>
-
-          <div className="sidebar-card sidebar-card--dark">
-            <p className="eyebrow" style={{ color: "var(--lime)" }}>
-              Need personal guidance?
-            </p>
-            <h3>Bring your checklist to a consultation.</h3>
-            <p>
-              Talk through your questions with an advisor supporting students in
-              Bangladesh.
-            </p>
-            <Link
-              className="button button-light"
-              href={`/book-consultation?topic=${encodeURIComponent(res.title)}`}
-            >
-              Book a consultation ↗
-            </Link>
           </div>
         </aside>
       </section>

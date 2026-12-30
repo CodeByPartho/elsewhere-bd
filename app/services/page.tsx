@@ -1,63 +1,60 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import Reveal from "@/components/Reveal";
+import { ArrowUpRightIcon } from "@/components/Icons";
 import { services } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Student Services",
+  title: "Advisory Services — Elsewhere Bangladesh",
   description:
-    "Study planning, course shortlisting, application support, document guidance, scholarship guidance, and pre-departure planning.",
+    "Profile evaluation, course shortlisting, portal applications, scholarship strategy, IVAC/EMGS visa guidance, and pre-departure preparation.",
 };
 
 export default function ServicesPage() {
   return (
-    <main className="wrap">
-      <Breadcrumbs items={[{ label: "Services" }]} />
+    <main className="wrap" style={{ paddingBottom: "4.5rem" }}>
+      <Breadcrumbs items={[{ label: "Advisory Services" }]} />
 
-      <section className="page-hero">
-        <p className="eyebrow">How we can help</p>
+      <header className="page-header">
+        <p className="eyebrow">How We Support Students</p>
         <h1>
-          Guidance that makes the process <em>clearer.</em>
+          Structured guidance at every <em>decision point.</em>
         </h1>
-        <p className="hero-intro">
-          Explore the six support areas structured in this starter. Before
-          launch, keep only the services your consultancy actively provides and
-          state clearly what remains the student’s responsibility.
+        <p className="lead">
+          Transparent advisory support for Bangladeshi students applying to
+          verified Indian and Malaysian universities—covering academic
+          shortlisting, scholarships, visa filings, and arrival readiness.
         </p>
-      </section>
+      </header>
 
-      <section className="section">
-        <div className="card-grid">
-          {services.map((svc, idx) => (
-            <Reveal key={svc.slug}>
-              <article className="content-card">
-                <p className="eyebrow" style={{ color: "var(--blue)" }}>
-                  0{idx + 1} · Support area
-                </p>
-                <h2>
-                  <Link href={`/services/${svc.slug}`}>{svc.title}</Link>
-                </h2>
-                <p className="muted-text">{svc.summary}</p>
-                <div className="tag-row">
-                  {svc.steps.map((step) => (
-                    <span className="pill" key={step}>
-                      {step}
-                    </span>
-                  ))}
-                </div>
-                <Link
-                  className="text-link"
-                  href={`/services/${svc.slug}`}
-                  style={{ marginTop: "auto" }}
-                >
-                  See how it works <span aria-hidden="true">↗</span>
-                </Link>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      <div className="grid-2">
+        {services.map((svc, idx) => (
+          <article
+            className="surface-card surface-card--interactive"
+            key={svc.slug}
+          >
+            <p className="eyebrow" style={{ marginBottom: "0.45rem" }}>
+              0{idx + 1} · Advisory Scope
+            </p>
+            <h2 className="card-title" style={{ fontSize: "1.35rem" }}>
+              <Link href={`/services/${svc.slug}`}>{svc.title}</Link>
+            </h2>
+            <p className="card-desc">{svc.summary}</p>
+            <div className="tag-row" style={{ marginTop: 0 }}>
+              {svc.steps.map((st) => (
+                <span className="pill" key={st}>
+                  {st}
+                </span>
+              ))}
+            </div>
+            <div className="card-footer">
+              <Link className="text-link" href={`/services/${svc.slug}`}>
+                View deliverables &amp; steps <ArrowUpRightIcon size={14} />
+              </Link>
+            </div>
+          </article>
+        ))}
+      </div>
     </main>
   );
 }

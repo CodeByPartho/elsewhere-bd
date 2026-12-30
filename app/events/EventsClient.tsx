@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { searchEvents } from "@/lib/content";
-import DemoNotice from "@/components/DemoNotice";
+import { ArrowUpRightIcon, CalendarIcon, MapPinIcon } from "@/components/Icons";
 
 export default function EventsClient() {
   const searchParams = useSearchParams();
@@ -29,27 +29,27 @@ export default function EventsClient() {
   const results = useMemo(() => searchEvents(query, format), [query, format]);
 
   return (
-    <div className="course-finder">
-      <header className="course-finder__intro">
-        <p className="eyebrow">Events &amp; sessions</p>
+    <div className="wrap" style={{ paddingBottom: "4.5rem" }}>
+      <header className="page-header">
+        <p className="eyebrow">2027 Intake Briefings &amp; Clinics</p>
         <h1>
-          Meet, ask questions, and explore <em>your options.</em>
+          Live webinars &amp; Dhaka <em>advisory sessions.</em>
         </h1>
-        <p className="hero-intro">
-          Browse illustrative workshops, webinars, and Dhaka planning sessions.
-          Open any event to preview the demo registration flow.
+        <p className="lead">
+          Join upcoming online webinars or book a 1-on-1 profile review slot at
+          our Banani advisory lounge. Registrations include an instant calendar
+          invite (.ics) and booking reference.
         </p>
-        <DemoNotice message="Demo events only: no live sessions are currently scheduled. Replace with real dates, time zones, and registration links before publishing." />
       </header>
 
       <section className="filter-bar" aria-label="Filter events">
         <label>
-          Search events
+          Search Sessions
           <input
             type="search"
             value={query}
             onChange={(e) => updateParam("q", e.target.value)}
-            placeholder="Topic, Dhaka, online…"
+            placeholder="EMGS, Banani, scholarship, 2027…"
           />
         </label>
 
@@ -60,63 +60,73 @@ export default function EventsClient() {
             onChange={(e) => updateParam("format", e.target.value)}
           >
             <option value="">All formats</option>
-            <option value="Online">Online</option>
-            <option value="In person">In person</option>
+            <option value="Online">Online Webinar</option>
+            <option value="In person">In-Person (Dhaka)</option>
           </select>
         </label>
 
-        <button
-          type="button"
-          onClick={resetFilters}
-          disabled={!query && !format}
-        >
-          Clear filters
-        </button>
-      </section>
-
-      <section aria-live="polite">
-        <div className="results-bar">
-          <span>
-            Showing {results.length} demo{" "}
-            {results.length === 1 ? "event" : "events"}
-          </span>
-        </div>
-
-        {results.length === 0 ? (
-          <div className="empty-state">
-            <h2>No demo events match those filters.</h2>
-            <p>Try viewing all event formats or clearing your search.</p>
-            <button type="button" onClick={resetFilters}>
-              Reset filters
-            </button>
-          </div>
-        ) : (
-          <div className="card-grid card-grid--three">
-            {results.map((item) => (
-              <article className="content-card" key={item.slug}>
-                <div className="card-top-row">
-                  <p className="eyebrow">{item.format}</p>
-                  <span className="demo-badge">Demo</span>
-                </div>
-                <h2>
-                  <Link href={`/events/${item.slug}`}>{item.title}</Link>
-                </h2>
-                <p className="card-meta">
-                  {item.dateLabel} · {item.location}
-                </p>
-                <p className="muted-text">{item.summary}</p>
-                <Link
-                  className="text-link"
-                  href={`/events/${item.slug}`}
-                  style={{ marginTop: "auto" }}
-                >
-                  View event &amp; register <span aria-hidden="true">↗</span>
-                </Link>
-              </article>
-            ))}
-          </div>
+        {(query || format) && (
+          <button
+            type="button"
+            className="button button-outline"
+            style={{ height: "40px", minHeight: "40px" }}
+            onClick={resetFilters}
+          >
+            Clear
+          </button>
         )}
       </section>
+
+      {results.length === 0 ? (
+        <div className="empty-state">
+          <h2>No sessions match those filters.</h2>
+          <p>Try viewing all session formats or clearing your search.</p>
+          <button
+            type="button"
+            className="button button-dark"
+            onClick={resetFilters}
+          >
+            Show all sessions
+          </button>
+        </div>
+      ) : (
+        <div className="grid-3">
+          {results.map((ev) => (
+            <article
+              className="surface-card surface-card--interactive"
+              key={ev.slug}
+            >
+              <div className="card-top">
+                <span
+                  className={
+                    ev.format === "Online"
+                      ? "pill pill--accent"
+                      : "pill pill--lime"
+                  }
+                >
+                  {ev.format}
+                </span>
+                <span className="pill">{ev.seatsNote.split("·")[0].trim()}</span>
+              </div>
+              <h2 className="card-title">
+                <Link href={`/events/${ev.slug}`}>{ev.title}</Link>
+              </h2>
+              <p className="card-sub">
+                <CalendarIcon size={14} /> {ev.dateLabel} · {ev.timeLabel}
+              </p>
+              <p className="card-sub" style={{ marginTop: "-0.35rem" }}>
+                <MapPinIcon size={14} /> {ev.location}
+              </p>
+              <p className="card-desc">{ev.summary}</p>
+              <div className="card-footer">
+                <Link className="text-link" href={`/events/${ev.slug}`}>
+                  Reserve seat <ArrowUpRightIcon size={14} />
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

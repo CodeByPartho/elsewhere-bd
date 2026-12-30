@@ -2,41 +2,41 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import DemoNotice from "@/components/DemoNotice";
-import Reveal from "@/components/Reveal";
 import SaveButton from "@/components/SaveButton";
 import {
+  ArrowUpRightIcon,
+  CalculatorIcon,
+  ExternalLinkIcon,
+  MapPinIcon,
+} from "@/components/Icons";
+import {
   courses,
-  formatTuition,
+  formatCourseTuition,
   getCourse,
   getCoursesForUniversity,
   getUniversity,
 } from "@/lib/content";
 
+type Props = { params: Promise<{ slug: string }> };
+
 export function generateStaticParams() {
   return courses.map((course) => ({ slug: course.slug }));
 }
 
-export function generateMetadata({
-  params,
-}: {
-  params: { slug: string };
-}): Metadata {
-  const course = getCourse(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const course = getCourse(slug);
   if (!course) return { title: "Course not found" };
   const uni = getUniversity(course.universitySlug);
   return {
-    title: `${course.title}${uni ? ` at ${uni.name}` : ""}`,
-    description: `${course.level} ${course.subject} demo listing in ${course.city}, ${course.country}.`,
+    title: `${course.title}${uni ? ` — ${uni.shortName}` : ""}`,
+    description: `${course.credential} in ${course.subject} (${course.city}, ${course.country}). ${course.overview}`,
   };
 }
 
-export default function CourseDetailPage({
-  params,
-}: {
-  params: { slug: string };
-}) {
-  const course = getCourse(params.slug);
+export default async function CourseDetailPage({ params }: Props) {
+  const { slug } = await params;
+  const course = getCourse(slug);
   if (!course) notFound();
 
   const university = getUniversity(course.universitySlug);
@@ -45,10 +45,14 @@ export default function CourseDetailPage({
         (c) => c.slug !== course.slug
       )
     : [];
-  const similarCourses = courses.filter(
-    (c) =>
-      c.slug !== course.slug &&
-      (c.subject === course.subject || c.country === course.country)
+  const related = (
+    sameUniCourses.length > 0
+      ? sameUniCourses
+      : courses.filter(
+          (c) =>
+            c.slug !== course.slug &&
+            (c.subject === course.subject || c.country === course.country)
+        )
   ).slice(0, 3);
 
   const destinationSlug = course.country.toLowerCase();
@@ -57,141 +61,172 @@ export default function CourseDetailPage({
     <main className="wrap">
       <Breadcrumbs
         items={[
-          { label: "Courses", href: "/courses" },
+          { label: "Course Finder", href: "/courses" },
           { label: course.title },
         ]}
       />
 
-      <section className="page-hero">
+      <header className="page-header">
         <p className="eyebrow">
-          Demo course · {course.country} · {course.city}
+          {course.credential} · {course.level} · {course.country}
         </p>
         <h1>{course.title}</h1>
-        <p className="hero-intro">{course.overview}</p>
-        <div className="hero-actions">
+        <p className="lead">{course.overview}</p>
+        <div className="actions-row">
           <SaveButton type="course" slug={course.slug} label={course.title} />
           <Link
             className="button button-dark"
             href={`/book-consultation?topic=${encodeURIComponent(
-              `${course.title} (${course.country})`
+              `${course.title} at ${university?.name ?? course.country}`
             )}`}
           >
-            Ask an advisor about this course <span aria-hidden="true">↗</span>
+            Check Eligibility &amp; Apply <ArrowUpRightIcon size={15} />
           </Link>
-          <Link className="text-link" href="/saved">
-            Open Saved &amp; Compare →
-          </Link>
+          {university && (
+            <a
+              className="button button-outline"
+              href={university.officialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Official University Website <ExternalLinkIcon size={14} />
+            </a>
+          )}
         </div>
-        <DemoNotice message="Demo listing: tuition, duration, and intakes are illustrative placeholders and must be confirmed against an official institution page." />
-      </section>
+      </header>
 
       <section className="detail-layout">
-        <div>
-          <article className="content-card">
-            <p className="eyebrow">Key details (demo)</p>
-            <h2>Program snapshot</h2>
-            <dl className="spec-list">
+        <div className="detail-main">
+          <article className="surface-card">
+            <p className="eyebrow">Program Facts</p>
+            <h2 style={{ margin: "0.35rem 0 0.7rem", fontSize: "1.45rem" }}>
+              Academic &amp; Tuition Summary
+            </h2>
+            <dl className="spec-grid">
               <div>
-                <dt>Subject area</dt>
+                <dt>Subject Area</dt>
                 <dd>{course.subject}</dd>
               </div>
               <div>
-                <dt>Study level</dt>
+                <dt>Study Level</dt>
                 <dd>{course.level}</dd>
               </div>
               <div>
-                <dt>Location</dt>
+                <dt>Campus City</dt>
                 <dd>
                   {course.city}, {course.country}
                 </dd>
               </div>
               <div>
-                <dt>Duration</dt>
+                <dt>Standard Duration</dt>
                 <dd>{course.duration}</dd>
               </div>
               <div>
-                <dt>Sample intakes</dt>
+                <dt>Indicative Local Tuition</dt>
+                <dd>
+                  {formatCourseTuition(course.annualTuition, "local")}{" "}
+                  <span style={{ color: "var(--muted)", fontWeight: 400 }}>
+                    ({course.annualTuition.note})
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt>Indicative BDT Equivalent</dt>
+                <dd>{formatCourseTuition(course.annualTuition, "bdt")}</dd>
+              </div>
+              <div>
+                <dt>Typical Intakes</dt>
                 <dd>{course.intake.join(", ")}</dd>
               </div>
               <div>
-                <dt>Demo tuition</dt>
-                <dd>{formatTuition(course.demoTuition)}</dd>
+                <dt>Last Checked</dt>
+                <dd>{course.lastVerified}</dd>
               </div>
             </dl>
-            <p className="muted-text">
-              Before launching with verified data, populate official entry
-              requirements, English proficiency rules, BDT conversion source
-              date, and a direct link to the institution’s official program
-              page.
+
+            <h3 style={{ fontSize: "1.05rem", margin: "0.5rem 0 0.35rem" }}>
+              Entry Requirements Overview (Bangladesh Applicants)
+            </h3>
+            <p className="muted-text" style={{ marginBottom: 0 }}>
+              {course.entrySummary} Exact cutoff scores and tuition fees are set
+              by the university each intake—always confirm the active fee
+              schedule on the official website before remitting funds.
             </p>
           </article>
 
-          <div style={{ marginTop: "1.5rem" }}>
-            <Reveal>
-              <article className="content-card">
-                <p className="eyebrow">What to check before applying</p>
-                <h2>Verification checklist for students in Bangladesh</h2>
-                <ul className="step-list">
-                  <li>
-                    <span className="step-num">01</span>
-                    <div>
-                      <strong>Confirm current entry criteria</strong>
-                      <p className="muted-text" style={{ marginBottom: 0 }}>
-                        Verify HSC / A-Level / bachelor’s grade equivalents and
-                        English requirements on the official university website.
-                      </p>
-                    </div>
-                  </li>
-                  <li>
-                    <span className="step-num">02</span>
-                    <div>
-                      <strong>Confirm total tuition &amp; currency</strong>
-                      <p className="muted-text" style={{ marginBottom: 0 }}>
-                        Check annual tuition in {course.demoTuition.currency},
-                        application fees, and living-cost estimates in{" "}
-                        {course.city}.
-                      </p>
-                    </div>
-                  </li>
-                  <li>
-                    <span className="step-num">03</span>
-                    <div>
-                      <strong>Check intake closing dates</strong>
-                      <p className="muted-text" style={{ marginBottom: 0 }}>
-                        Work backward from target intakes (
-                        {course.intake.join(" / ")}) to allow time for documents
-                        and official student visa processing.
-                      </p>
-                    </div>
-                  </li>
-                </ul>
-              </article>
-            </Reveal>
-          </div>
+          <article className="surface-card">
+            <p className="eyebrow">Application Sequence</p>
+            <h2 style={{ margin: "0.35rem 0 0.5rem", fontSize: "1.4rem" }}>
+              Next steps from Bangladesh
+            </h2>
+            <ul className="step-list">
+              <li>
+                <span className="step-num">01</span>
+                <div>
+                  <strong>Verify HSC / A-Level / Bachelor&apos;s Equivalency</strong>
+                  <p className="muted-text" style={{ marginBottom: 0, fontSize: "0.86rem" }}>
+                    Confirm prerequisite subjects and English test exemptions
+                    before submitting transcripts.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span className="step-num">02</span>
+                <div>
+                  <strong>Screen for Scholarships &amp; SAARC Concessions</strong>
+                  <p className="muted-text" style={{ marginBottom: 0, fontSize: "0.86rem" }}>
+                    Check{" "}
+                    <Link
+                      href={`/scholarships?country=${course.country}`}
+                      style={{ color: "var(--accent)", fontWeight: 600 }}
+                    >
+                      {course.country} government &amp; institutional awards
+                    </Link>{" "}
+                    prior to portal closing dates.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span className="step-num">03</span>
+                <div>
+                  <strong>Prepare Student File &amp; Visa</strong>
+                  <p className="muted-text" style={{ marginBottom: 0, fontSize: "0.86rem" }}>
+                    Allow{" "}
+                    {course.country === "Malaysia"
+                      ? "8–12 weeks for EMGS eVAL and Single Entry Visa"
+                      : "4–6 weeks for Indian S-Visa via IVAC Bangladesh"}{" "}
+                    after receiving your official offer letter.
+                  </p>
+                </div>
+              </li>
+            </ul>
+          </article>
         </div>
 
         <aside className="detail-sidebar">
           {university && (
-            <div className="sidebar-card">
-              <p className="eyebrow">Offering institution (demo)</p>
-              <h2>{university.name}</h2>
-              <p className="muted-text">
-                {university.city}, {university.country} · {university.type}
+            <div className="surface-card">
+              <p className="eyebrow">Offering Institution</p>
+              <h2 style={{ fontSize: "1.28rem", margin: "0.4rem 0 0.25rem" }}>
+                <Link href={`/universities/${university.slug}`}>
+                  {university.name}
+                </Link>
+              </h2>
+              <p className="card-sub">
+                <MapPinIcon size={14} /> {university.city}, {university.state} ·{" "}
+                {university.type}
               </p>
-              <p className="muted-text">{university.summary}</p>
+              <p className="card-desc">{university.summary}</p>
               <div className="tag-row">
-                {university.subjects.map((sub) => (
-                  <span className="pill" key={sub}>
-                    {sub}
-                  </span>
-                ))}
+                <span className="pill">{university.accreditation}</span>
+                <span className="pill">Est. {university.established}</span>
               </div>
-              <div className="hero-actions">
+              <div className="actions-row">
                 <Link
-                  className="button button-dark"
+                  className="button button-dark button-sm"
                   href={`/universities/${university.slug}`}
                 >
-                  View institution <span aria-hidden="true">↗</span>
+                  University Profile <ArrowUpRightIcon size={14} />
                 </Link>
                 <SaveButton
                   type="university"
@@ -202,71 +237,72 @@ export default function CourseDetailPage({
             </div>
           )}
 
-          <div className="sidebar-card sidebar-card--dark">
-            <p className="eyebrow" style={{ color: "var(--lime)" }}>
-              Destination guide
+          <div className="dark-panel" style={{ padding: "1.4rem" }}>
+            <p className="eyebrow">Plan Your Total Cost</p>
+            <h3 style={{ fontSize: "1.25rem", margin: "0.45rem 0 0.5rem" }}>
+              Estimate {course.country} living + tuition in BDT
+            </h3>
+            <p style={{ fontSize: "0.86rem", marginBottom: "1rem" }}>
+              Combine tuition, student housing, visa setup, and flights from
+              Dhaka in our interactive budget calculator.
             </p>
-            <h3>Planning for {course.country}?</h3>
-            <p>
-              Explore courses, scholarships, and study-planning notes specific
-              to {course.country}.
-            </p>
-            <div className="hero-actions">
+            <div className="actions-row" style={{ marginTop: 0 }}>
               <Link
-                className="button button-light"
-                href={`/destinations/${destinationSlug}`}
+                className="button button-light button-sm"
+                href="/tools/budget-calculator"
               >
-                Study in {course.country} ↗
+                <CalculatorIcon size={14} /> Budget Calculator
               </Link>
               <Link
                 className="text-link"
-                href={`/scholarships?country=${encodeURIComponent(
-                  course.country
-                )}`}
-                style={{ color: "var(--lime)" }}
+                href={`/destinations/${destinationSlug}`}
+                style={{ color: "var(--lime)", fontSize: "0.82rem" }}
               >
-                {course.country} demo scholarships →
+                {course.country} Guide →
               </Link>
             </div>
           </div>
         </aside>
       </section>
 
-      {(sameUniCourses.length > 0 || similarCourses.length > 0) && (
-        <section className="section">
-          <div className="section-heading">
+      {related.length > 0 && (
+        <section className="section" style={{ paddingTop: 0 }}>
+          <div className="section-head">
             <div>
-              <p className="eyebrow">Keep comparing</p>
+              <p className="eyebrow">Keep Comparing</p>
               <h2>
                 {sameUniCourses.length > 0
-                  ? `More demo courses at ${university?.name}`
-                  : "Related demo courses"}
+                  ? `Other programs at ${university?.shortName}`
+                  : `Related ${course.subject} & ${course.country} tracks`}
               </h2>
             </div>
             <Link className="text-link" href="/courses">
-              All demo courses →
+              All {courses.length} programs →
             </Link>
           </div>
-          <div className="card-grid card-grid--three">
-            {(sameUniCourses.length > 0 ? sameUniCourses : similarCourses).map(
-              (item) => (
-                <article className="course-card" key={item.slug}>
-                  <p className="eyebrow">
-                    {item.country} · {item.city}
-                  </p>
-                  <h3>
-                    <Link href={`/courses/${item.slug}`}>{item.title}</Link>
-                  </h3>
-                  <p className="card-meta">
-                    {item.level} · {item.duration}
-                  </p>
-                  <p className="card-meta">{formatTuition(item.demoTuition)}</p>
+          <div className="grid-3">
+            {related.map((item) => (
+              <article
+                className="surface-card surface-card--interactive"
+                key={item.slug}
+              >
+                <p className="eyebrow" style={{ marginBottom: "0.4rem" }}>
+                  {item.level} · {item.city}, {item.country}
+                </p>
+                <h3 className="card-title">
+                  <Link href={`/courses/${item.slug}`}>{item.title}</Link>
+                </h3>
+                <p className="card-desc" style={{ marginBottom: "0.6rem" }}>
+                  {item.duration} ·{" "}
+                  {formatCourseTuition(item.annualTuition, "bdt")}
+                </p>
+                <div className="card-footer">
                   <Link className="text-link" href={`/courses/${item.slug}`}>
-                    Explore course ↗
+                    View program <ArrowUpRightIcon size={14} />
                   </Link>
-                </article>
-              )
-            )}
+                </div>
+              </article>
+            ))}
           </div>
         </section>
       )}

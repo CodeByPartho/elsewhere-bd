@@ -11,7 +11,7 @@ export default function BookConsultationClient() {
     <InquiryForm
       mode="consultation"
       defaultTopic={topic}
-      submitLabel="Request demo consultation"
+      submitLabel="Confirm Free Consultation"
     />
   );
 }

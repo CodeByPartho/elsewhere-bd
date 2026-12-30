@@ -1,21 +1,24 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
-  formatTuition,
+  formatCourseTuition,
   getUniversity,
   searchSite,
 } from "@/lib/content";
-import DemoNotice from "@/components/DemoNotice";
 import SaveButton from "@/components/SaveButton";
+import { ArrowUpRightIcon, ExternalLinkIcon, MapPinIcon } from "@/components/Icons";
+
+type Tab = "all" | "universities" | "courses" | "scholarships" | "resources" | "events";
 
 export default function SearchClient() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   const query = searchParams.get("q") ?? "";
+  const [activeTab, setActiveTab] = useState<Tab>("all");
 
   function setQuery(val: string) {
     const params = new URLSearchParams(searchParams.toString());
@@ -27,24 +30,26 @@ export default function SearchClient() {
 
   const results = useMemo(() => searchSite(query), [query]);
   const totalCount =
-    results.courses.length +
     results.universities.length +
+    results.courses.length +
     results.scholarships.length +
     results.resources.length +
     results.events.length;
 
+  const show = (tab: Exclude<Tab, "all">) =>
+    (activeTab === "all" || activeTab === tab) && results[tab].length > 0;
+
   return (
-    <div className="course-finder">
-      <header className="course-finder__intro">
-        <p className="eyebrow">Site-wide search</p>
+    <div className="wrap" style={{ paddingBottom: "4.5rem" }}>
+      <header className="page-header">
+        <p className="eyebrow">Site-Wide Search</p>
         <h1>
-          Search across the whole <em>library.</em>
+          Search universities, courses, awards &amp; <em>guides.</em>
         </h1>
-        <p className="hero-intro">
-          Find demo courses, universities, scholarships, planning guides, and
-          events from a single search bar.
+        <p className="lead">
+          Instant live search across all 100 verified institutions, 60 programs,
+          14 scholarships, 10 guides, and upcoming sessions.
         </p>
-        <DemoNotice compact />
       </header>
 
       <section className="filter-bar" aria-label="Search site">
@@ -54,84 +59,67 @@ export default function SearchClient() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Try 'Malaysia', 'Computer Science', 'budget', 'Dhaka', 'Foundation'…"
+            placeholder="Try 'IIT', 'Monash', 'Computer Science', 'ICCR', 'EMGS', 'Kolkata'…"
             autoFocus
           />
         </label>
       </section>
 
-      <div className="results-bar" aria-live="polite">
-        <span>
-          {totalCount} matching demo {totalCount === 1 ? "result" : "results"}
-          {query ? ` for "${query}"` : " across all categories"}
-        </span>
+      <div className="chip-row" role="tablist" aria-label="Filter result type">
+        {(
+          [
+            ["all", `All (${totalCount})`],
+            ["universities", `Universities (${results.universities.length})`],
+            ["courses", `Courses (${results.courses.length})`],
+            ["scholarships", `Scholarships (${results.scholarships.length})`],
+            ["resources", `Guides (${results.resources.length})`],
+            ["events", `Sessions (${results.events.length})`],
+          ] as [Tab, string][]
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === key}
+            className={`chip ${activeTab === key ? "chip--active" : ""}`}
+            onClick={() => setActiveTab(key)}
+          >
+            {label}
+          </button>
+        ))}
         {query && (
           <button
             type="button"
             className="chip"
             onClick={() => setQuery("")}
           >
-            Clear search ✕
+            Clear search
           </button>
         )}
       </div>
 
       {totalCount === 0 ? (
         <div className="empty-state">
-          <h2>No results found for &ldquo;{query}&rdquo;.</h2>
+          <h2>No matches for &ldquo;{query}&rdquo;.</h2>
           <p>
-            Try a broader keyword like &ldquo;India&rdquo;,
-            &ldquo;Malaysia&rdquo;, &ldquo;Business&rdquo;, or
-            &ldquo;visa&rdquo;.
+            Try searching by country (&ldquo;India&rdquo;, &ldquo;Malaysia&rdquo;),
+            city (&ldquo;Bengaluru&rdquo;, &ldquo;Kuala Lumpur&rdquo;), or subject
+            (&ldquo;Business&rdquo;, &ldquo;Engineering&rdquo;).
           </p>
-          <button type="button" onClick={() => setQuery("")}>
-            Show all items
+          <button
+            type="button"
+            className="button button-dark"
+            onClick={() => setQuery("")}
+          >
+            Show all entries
           </button>
         </div>
       ) : (
-        <div style={{ display: "grid", gap: "2.5rem" }}>
-          {results.courses.length > 0 && (
+        <div style={{ display: "grid", gap: "2.6rem" }}>
+          {show("universities") && (
             <section>
-              <div className="results-bar">
-                <h2 style={{ margin: 0, fontSize: "1.6rem" }}>
-                  Courses ({results.courses.length})
-                </h2>
-                <Link
-                  className="text-link"
-                  href={query ? `/courses?q=${encodeURIComponent(query)}` : "/courses"}
-                >
-                  Open Course Finder →
-                </Link>
-              </div>
-              <div className="course-grid">
-                {results.courses.map((c) => {
-                  const uni = getUniversity(c.universitySlug);
-                  return (
-                    <article className="course-card" key={c.slug}>
-                      <div className="card-top-row">
-                        <p className="eyebrow">
-                          {c.country} · {c.city}
-                        </p>
-                        <SaveButton type="course" slug={c.slug} label={c.title} />
-                      </div>
-                      <h3>
-                        <Link href={`/courses/${c.slug}`}>{c.title}</Link>
-                      </h3>
-                      <p className="card-subtitle">{uni?.name}</p>
-                      <p className="card-meta">
-                        {c.level} · {formatTuition(c.demoTuition)}
-                      </p>
-                    </article>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {results.universities.length > 0 && (
-            <section>
-              <div className="results-bar">
-                <h2 style={{ margin: 0, fontSize: "1.6rem" }}>
+              <div className="results-toolbar">
+                <h2 style={{ margin: 0, fontSize: "1.35rem" }}>
                   Universities ({results.universities.length})
                 </h2>
                 <Link
@@ -142,98 +130,185 @@ export default function SearchClient() {
                       : "/universities"
                   }
                 >
-                  Open Directory →
+                  Open full directory <ArrowUpRightIcon size={14} />
                 </Link>
               </div>
-              <div className="card-grid">
-                {results.universities.map((u) => (
-                  <article className="content-card" key={u.slug}>
-                    <div className="card-top-row">
-                      <p className="eyebrow">
-                        {u.country} · {u.city}
+              <div className="grid-3">
+                {results.universities
+                  .slice(0, activeTab === "universities" ? 100 : 6)
+                  .map((u) => (
+                    <article
+                      className="surface-card surface-card--interactive"
+                      key={u.slug}
+                    >
+                      <div className="card-top">
+                        <span className="pill">{u.type}</span>
+                        <SaveButton type="university" slug={u.slug} label={u.name} />
+                      </div>
+                      <h3 className="card-title">
+                        <Link href={`/universities/${u.slug}`}>{u.name}</Link>
+                      </h3>
+                      <p className="card-sub">
+                        <MapPinIcon size={13} /> {u.city}, {u.country}
                       </p>
-                      <SaveButton type="university" slug={u.slug} label={u.name} />
-                    </div>
-                    <h3>
-                      <Link href={`/universities/${u.slug}`}>{u.name}</Link>
-                    </h3>
-                    <p className="muted-text">{u.summary}</p>
-                  </article>
-                ))}
+                      <div className="card-footer">
+                        <Link className="text-link" href={`/universities/${u.slug}`}>
+                          Profile <ArrowUpRightIcon size={14} />
+                        </Link>
+                        <a
+                          className="text-link"
+                          href={u.officialUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ color: "var(--muted)", fontSize: "0.78rem" }}
+                        >
+                          Official <ExternalLinkIcon size={12} />
+                        </a>
+                      </div>
+                    </article>
+                  ))}
               </div>
             </section>
           )}
 
-          {results.scholarships.length > 0 && (
+          {show("courses") && (
             <section>
-              <div className="results-bar">
-                <h2 style={{ margin: 0, fontSize: "1.6rem" }}>
+              <div className="results-toolbar">
+                <h2 style={{ margin: 0, fontSize: "1.35rem" }}>
+                  Courses ({results.courses.length})
+                </h2>
+                <Link
+                  className="text-link"
+                  href={
+                    query
+                      ? `/courses?q=${encodeURIComponent(query)}`
+                      : "/courses"
+                  }
+                >
+                  Open Course Finder <ArrowUpRightIcon size={14} />
+                </Link>
+              </div>
+              <div className="grid-3">
+                {results.courses
+                  .slice(0, activeTab === "courses" ? 60 : 6)
+                  .map((c) => {
+                    const uni = getUniversity(c.universitySlug);
+                    return (
+                      <article
+                        className="surface-card surface-card--interactive"
+                        key={c.slug}
+                      >
+                        <div className="card-top">
+                          <span className="pill pill--accent">{c.level}</span>
+                          <SaveButton type="course" slug={c.slug} label={c.title} />
+                        </div>
+                        <h3 className="card-title">
+                          <Link href={`/courses/${c.slug}`}>{c.title}</Link>
+                        </h3>
+                        <p className="card-sub">
+                          {uni?.shortName} · {c.city}, {c.country}
+                        </p>
+                        <p className="card-desc" style={{ marginBottom: 0 }}>
+                          {c.duration} ·{" "}
+                          {formatCourseTuition(c.annualTuition, "bdt")}
+                        </p>
+                      </article>
+                    );
+                  })}
+              </div>
+            </section>
+          )}
+
+          {show("scholarships") && (
+            <section>
+              <div className="results-toolbar">
+                <h2 style={{ margin: 0, fontSize: "1.35rem" }}>
                   Scholarships ({results.scholarships.length})
                 </h2>
                 <Link className="text-link" href="/scholarships">
-                  All Scholarships →
+                  All Scholarships <ArrowUpRightIcon size={14} />
                 </Link>
               </div>
-              <div className="card-grid card-grid--three">
+              <div className="grid-3">
                 {results.scholarships.map((s) => (
-                  <article className="content-card" key={s.slug}>
-                    <p className="eyebrow">{s.country}</p>
-                    <h3>
+                  <article
+                    className="surface-card surface-card--interactive"
+                    key={s.slug}
+                  >
+                    <span
+                      className="pill pill--lime"
+                      style={{ width: "fit-content", marginBottom: "0.45rem" }}
+                    >
+                      {s.country} · {s.category}
+                    </span>
+                    <h3 className="card-title">
                       <Link href={`/scholarships/${s.slug}`}>{s.name}</Link>
                     </h3>
-                    <p className="card-meta">{s.demoValue}</p>
+                    <p className="card-desc" style={{ marginBottom: 0 }}>
+                      {s.coverage}
+                    </p>
                   </article>
                 ))}
               </div>
             </section>
           )}
 
-          {results.resources.length > 0 && (
+          {show("resources") && (
             <section>
-              <div className="results-bar">
-                <h2 style={{ margin: 0, fontSize: "1.6rem" }}>
-                  Resources ({results.resources.length})
+              <div className="results-toolbar">
+                <h2 style={{ margin: 0, fontSize: "1.35rem" }}>
+                  Guides ({results.resources.length})
                 </h2>
                 <Link className="text-link" href="/resources">
-                  Resource Hub →
+                  All Guides <ArrowUpRightIcon size={14} />
                 </Link>
               </div>
-              <div className="card-grid card-grid--three">
+              <div className="grid-3">
                 {results.resources.map((r) => (
-                  <article className="content-card" key={r.slug}>
-                    <p className="eyebrow">
+                  <article
+                    className="surface-card surface-card--interactive"
+                    key={r.slug}
+                  >
+                    <p className="eyebrow" style={{ marginBottom: "0.4rem" }}>
                       {r.category} · {r.readTime}
                     </p>
-                    <h3>
+                    <h3 className="card-title">
                       <Link href={`/resources/${r.slug}`}>{r.title}</Link>
                     </h3>
-                    <p className="muted-text">{r.summary}</p>
+                    <p className="card-desc" style={{ marginBottom: 0 }}>
+                      {r.summary}
+                    </p>
                   </article>
                 ))}
               </div>
             </section>
           )}
 
-          {results.events.length > 0 && (
+          {show("events") && (
             <section>
-              <div className="results-bar">
-                <h2 style={{ margin: 0, fontSize: "1.6rem" }}>
-                  Events ({results.events.length})
+              <div className="results-toolbar">
+                <h2 style={{ margin: 0, fontSize: "1.35rem" }}>
+                  Upcoming Info Sessions ({results.events.length})
                 </h2>
                 <Link className="text-link" href="/events">
-                  All Events →
+                  All Sessions <ArrowUpRightIcon size={14} />
                 </Link>
               </div>
-              <div className="card-grid card-grid--three">
+              <div className="grid-3">
                 {results.events.map((ev) => (
-                  <article className="content-card" key={ev.slug}>
-                    <p className="eyebrow">
+                  <article
+                    className="surface-card surface-card--interactive"
+                    key={ev.slug}
+                  >
+                    <p className="eyebrow" style={{ marginBottom: "0.4rem" }}>
                       {ev.format} · {ev.dateLabel}
                     </p>
-                    <h3>
+                    <h3 className="card-title">
                       <Link href={`/events/${ev.slug}`}>{ev.title}</Link>
                     </h3>
-                    <p className="muted-text">{ev.summary}</p>
+                    <p className="card-desc" style={{ marginBottom: 0 }}>
+                      {ev.location}
+                    </p>
                   </article>
                 ))}
               </div>

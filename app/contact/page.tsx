@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import DemoNotice from "@/components/DemoNotice";
 import InquiryForm from "@/components/InquiryForm";
+import { ArrowUpRightIcon } from "@/components/Icons";
+import { SITE_CONFIG } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Contact",
+  title: "Contact — Elsewhere Bangladesh",
   description:
-    "Get in touch with Elsewhere Bangladesh about studying in India or Malaysia.",
+    "Contact our Dhaka international education advisory team with questions about studying in India or Malaysia.",
 };
 
 export default function ContactPage() {
@@ -15,51 +16,51 @@ export default function ContactPage() {
     <main className="wrap">
       <Breadcrumbs items={[{ label: "Contact" }]} />
 
-      <section className="page-hero">
-        <p className="eyebrow">Contact</p>
+      <header className="page-header">
+        <p className="eyebrow">Contact Desk</p>
         <h1>
-          Let’s talk about your <em>study plans.</em>
+          Speak with our <em>Dhaka advisors.</em>
         </h1>
-        <p className="hero-intro">
-          Send a general question using the demo form below, or switch to the
-          consultation request page if you want a structured planning session.
+        <p className="lead">
+          Send a quick question about entry criteria, scholarships, or fees—or
+          schedule a structured 1-on-1 profile review directly.
         </p>
-        <DemoNotice message="Replace the sample contact details below with your verified phone, email, Dhaka/regional office addresses, and hours before launch." />
-      </section>
+      </header>
 
       <section className="detail-layout">
-        <article className="content-card">
-          <p className="eyebrow">Send a note (demo)</p>
-          <h2>General enquiry</h2>
-          <InquiryForm mode="contact" submitLabel="Send demo message" />
+        <article className="surface-card">
+          <p className="eyebrow">Direct Enquiry</p>
+          <h2 style={{ fontSize: "1.35rem", margin: "0.35rem 0 1rem" }}>
+            Send a message
+          </h2>
+          <InquiryForm mode="contact" submitLabel="Send Enquiry" />
         </article>
 
         <aside className="detail-sidebar">
-          <div className="sidebar-card">
-            <p className="eyebrow" style={{ color: "var(--blue)" }}>
-              Contact details (replace before launch)
-            </p>
-            <h3>Office &amp; hours</h3>
-            <dl className="spec-list" style={{ gridTemplateColumns: "1fr" }}>
+          <div className="surface-card">
+            <p className="eyebrow">Office &amp; Hours</p>
+            <dl className="spec-grid" style={{ gridTemplateColumns: "1fr" }}>
               <div>
-                <dt>Office location</dt>
-                <dd>Dhaka, Bangladesh (placeholder — add full address)</dd>
+                <dt>Dhaka Office</dt>
+                <dd>{SITE_CONFIG.office}</dd>
               </div>
               <div>
-                <dt>Email</dt>
-                <dd>Replace with verified consultancy email</dd>
+                <dt>Advisory Email</dt>
+                <dd>
+                  <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>
+                </dd>
               </div>
               <div>
                 <dt>Phone / WhatsApp</dt>
-                <dd>Replace with verified Bangladesh phone number</dd>
+                <dd>{SITE_CONFIG.phone}</dd>
               </div>
               <div>
-                <dt>Hours</dt>
-                <dd>Add verified local business hours (BST)</dd>
+                <dt>Working Hours</dt>
+                <dd>{SITE_CONFIG.hours}</dd>
               </div>
             </dl>
-            <Link className="button button-dark" href="/book-consultation">
-              Book a consultation ↗
+            <Link className="button button-dark button-sm" href="/book-consultation">
+              Book Structured Consultation <ArrowUpRightIcon size={14} />
             </Link>
           </div>
         </aside>

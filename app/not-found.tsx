@@ -1,26 +1,31 @@
 import Link from "next/link";
+import { ArrowUpRightIcon } from "@/components/Icons";
 
 export default function NotFound() {
   return (
-    <main className="wrap page-hero">
-      <p className="eyebrow">404 · Page not found</p>
-      <h1>
-        We couldn’t find that <em>page.</em>
-      </h1>
-      <p className="hero-intro">
-        The link may have moved or the listing may not exist in the demo
-        library yet. Try searching the site or exploring our main sections.
-      </p>
-      <div className="hero-actions">
-        <Link className="button button-dark" href="/">
-          Back to home <span aria-hidden="true">↗</span>
-        </Link>
-        <Link className="button button-outline" href="/courses">
-          Course finder
-        </Link>
-        <Link className="text-link" href="/search">
-          Search everything →
-        </Link>
+    <main className="wrap" style={{ paddingBlock: "5rem" }}>
+      <div className="empty-state">
+        <p className="eyebrow" style={{ marginBottom: "0.6rem" }}>
+          404 · Not Found
+        </p>
+        <h1 style={{ fontSize: "clamp(2rem, 4vw, 3rem)", marginBottom: "0.75rem" }}>
+          We couldn&apos;t find that <em>page.</em>
+        </h1>
+        <p>
+          The URL may have changed or been mistyped. Explore all 100 verified
+          universities, 60 programs, or search the full directory below.
+        </p>
+        <div className="actions-row" style={{ justifyContent: "center" }}>
+          <Link className="button button-dark" href="/">
+            Return Home <ArrowUpRightIcon size={15} />
+          </Link>
+          <Link className="button button-outline" href="/universities">
+            100 Universities
+          </Link>
+          <Link className="button button-outline" href="/courses">
+            Course Finder
+          </Link>
+        </div>
       </div>
     </main>
   );

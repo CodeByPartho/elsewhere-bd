@@ -1,64 +1,71 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import DemoNotice from "@/components/DemoNotice";
+import { ArrowUpRightIcon } from "@/components/Icons";
+import { caseWalkthroughs } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Student Stories",
+  title: "Pathway Case Studies — Bangladesh Applicants",
   description:
-    "Real student experiences shared with permission for students in Bangladesh exploring India and Malaysia.",
+    "How HSC Science, HSC Business, A-Level, and Bachelor's graduates from Bangladesh evaluate India and Malaysia study routes.",
 };
 
 export default function StoriesPage() {
   return (
-    <main className="wrap">
-      <Breadcrumbs items={[{ label: "Student stories" }]} />
+    <main className="wrap" style={{ paddingBottom: "4.5rem" }}>
+      <Breadcrumbs items={[{ label: "Pathway Case Studies" }]} />
 
-      <section className="page-hero">
-        <p className="eyebrow">Student stories</p>
+      <header className="page-header">
+        <p className="eyebrow">Application Case Studies</p>
         <h1>
-          Real experiences, shared with <em>permission.</em>
+          How Bangladeshi students choose between <em>India &amp; Malaysia.</em>
         </h1>
-        <p className="hero-intro">
-          This starter intentionally avoids invented testimonials. Add genuine
-          student accounts only after confirming written permission for names,
-          photographs, quotes, and study outcomes.
+        <p className="lead">
+          Four representative academic scenarios showing how HSC, A-Level, and
+          university graduates weigh tuition ceilings, intake timing, and
+          scholarship windows.
         </p>
-        <DemoNotice message="No sample student stories are fabricated in demo mode. Populate approved stories by destination, subject, and stage before launch." />
-      </section>
+      </header>
 
-      <section className="section">
-        <div className="card-grid">
-          <article className="content-card">
-            <p className="eyebrow" style={{ color: "var(--blue)" }}>
-              01 · Organize by journey
-            </p>
-            <h2>Tag verified stories clearly</h2>
-            <p className="muted-text">
-              Group published accounts by destination (India or Malaysia),
-              subject area, study level, and intake year so future students can
-              filter relevant experiences.
-            </p>
+      <div className="grid-2">
+        {caseWalkthroughs.map((item, idx) => (
+          <article className="surface-card" key={item.id}>
+            <div className="card-top">
+              <span className="eyebrow">Case 0{idx + 1}</span>
+              <span className="pill pill--lime">{item.destination}</span>
+            </div>
+            <h2 className="card-title" style={{ fontSize: "1.3rem" }}>
+              {item.pathway}
+            </h2>
+            <dl className="spec-grid" style={{ gridTemplateColumns: "1fr" }}>
+              <div>
+                <dt>Academic Profile</dt>
+                <dd style={{ fontWeight: 500 }}>{item.background}</dd>
+              </div>
+              <div>
+                <dt>Core Decision</dt>
+                <dd style={{ fontWeight: 500 }}>{item.challenge}</dd>
+              </div>
+              <div>
+                <dt>Evaluation Approach</dt>
+                <dd style={{ fontWeight: 500 }}>{item.approach}</dd>
+              </div>
+              <div>
+                <dt>Key Takeaway</dt>
+                <dd style={{ color: "var(--accent)" }}>{item.keyTakeaway}</dd>
+              </div>
+            </dl>
+            <div className="card-footer">
+              <Link
+                className="text-link"
+                href={`/book-consultation?topic=${encodeURIComponent(item.pathway)}`}
+              >
+                Discuss a similar pathway <ArrowUpRightIcon size={14} />
+              </Link>
+            </div>
           </article>
-          <article className="content-card">
-            <p className="eyebrow" style={{ color: "var(--blue)" }}>
-              02 · Consent &amp; submission
-            </p>
-            <h2>Share your experience</h2>
-            <p className="muted-text">
-              Explain clearly how alumni or current students can submit a story
-              and how their details will be reviewed and displayed.
-            </p>
-            <Link
-              className="text-link"
-              href="/contact"
-              style={{ marginTop: "1rem" }}
-            >
-              Contact the team →
-            </Link>
-          </article>
-        </div>
-      </section>
+        ))}
+      </div>
     </main>
   );
 }

@@ -1,11 +1,13 @@
 import type { MetadataRoute } from "next";
+import { SITE_CONFIG } from "@/lib/content";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
+      disallow: "/api/",
     },
-    sitemap: "https://elsewhere-bd.example/sitemap.xml",
+    sitemap: `${SITE_CONFIG.baseUrl}/sitemap.xml`,
   };
 }

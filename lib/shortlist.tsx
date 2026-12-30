@@ -3,6 +3,7 @@
 import {
   createContext,
   PropsWithChildren,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -22,9 +23,23 @@ type ShortlistContextValue = {
   clearAll: () => void;
 };
 
-const STORAGE_KEY = "elsewhere-bd-shortlist-v1";
+const STORAGE_KEY = "elsewhere-bd-shortlist-v2";
 
 const ShortlistContext = createContext<ShortlistContextValue | null>(null);
+
+function readStorage(): ShortlistState {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { courses: [], universities: [] };
+    const parsed = JSON.parse(raw) as Partial<ShortlistState>;
+    return {
+      courses: Array.isArray(parsed.courses) ? parsed.courses : [],
+      universities: Array.isArray(parsed.universities) ? parsed.universities : [],
+    };
+  } catch {
+    return { courses: [], universities: [] };
+  }
+}
 
 export function ShortlistProvider({ children }: PropsWithChildren) {
   const [state, setState] = useState<ShortlistState>({
@@ -34,22 +49,16 @@ export function ShortlistProvider({ children }: PropsWithChildren) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<ShortlistState>;
-        setState({
-          courses: Array.isArray(parsed.courses) ? parsed.courses : [],
-          universities: Array.isArray(parsed.universities)
-            ? parsed.universities
-            : [],
-        });
+    setState(readStorage());
+    setHydrated(true);
+
+    function onStorage(e: StorageEvent) {
+      if (e.key === STORAGE_KEY) {
+        setState(readStorage());
       }
-    } catch {
-      // Ignore storage read errors in restricted browsing contexts.
-    } finally {
-      setHydrated(true);
     }
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   useEffect(() => {
@@ -57,17 +66,19 @@ export function ShortlistProvider({ children }: PropsWithChildren) {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
-      // Ignore storage write errors.
+      // Ignore restricted storage mode
     }
   }, [state, hydrated]);
 
-  function isSaved(type: "course" | "university", slug: string) {
-    return type === "course"
-      ? state.courses.includes(slug)
-      : state.universities.includes(slug);
-  }
+  const isSaved = useCallback(
+    (type: "course" | "university", slug: string) =>
+      type === "course"
+        ? state.courses.includes(slug)
+        : state.universities.includes(slug),
+    [state.courses, state.universities]
+  );
 
-  function toggleSave(type: "course" | "university", slug: string) {
+  const toggleSave = useCallback((type: "course" | "university", slug: string) => {
     setState((prev) => {
       const key = type === "course" ? "courses" : "universities";
       const list = prev[key];
@@ -76,11 +87,11 @@ export function ShortlistProvider({ children }: PropsWithChildren) {
         : [...list, slug];
       return { ...prev, [key]: nextList };
     });
-  }
+  }, []);
 
-  function clearAll() {
+  const clearAll = useCallback(() => {
     setState({ courses: [], universities: [] });
-  }
+  }, []);
 
   return (
     <ShortlistContext.Provider

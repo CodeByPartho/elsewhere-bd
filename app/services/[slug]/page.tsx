@@ -2,18 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import { ArrowUpRightIcon, CheckIcon } from "@/components/Icons";
 import { getService, services } from "@/lib/content";
+
+type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
   return services.map((svc) => ({ slug: svc.slug }));
 }
 
-export function generateMetadata({
-  params,
-}: {
-  params: { slug: string };
-}): Metadata {
-  const svc = getService(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const svc = getService(slug);
   if (!svc) return { title: "Service not found" };
   return {
     title: svc.title,
@@ -21,12 +21,9 @@ export function generateMetadata({
   };
 }
 
-export default function ServiceDetailPage({
-  params,
-}: {
-  params: { slug: string };
-}) {
-  const svc = getService(params.slug);
+export default async function ServiceDetailPage({ params }: Props) {
+  const { slug } = await params;
+  const svc = getService(slug);
   if (!svc) notFound();
 
   const otherServices = services.filter((s) => s.slug !== svc.slug);
@@ -35,59 +32,73 @@ export default function ServiceDetailPage({
     <main className="wrap">
       <Breadcrumbs
         items={[
-          { label: "Services", href: "/services" },
+          { label: "Advisory Services", href: "/services" },
           { label: svc.title },
         ]}
       />
 
-      <section className="page-hero">
-        <p className="eyebrow">Student service</p>
+      <header className="page-header">
+        <p className="eyebrow">Advisory Service</p>
         <h1>{svc.title}</h1>
-        <p className="hero-intro">{svc.summary}</p>
-        <div className="hero-actions">
+        <p className="lead">{svc.summary}</p>
+        <div className="actions-row">
           <Link
             className="button button-dark"
             href={`/book-consultation?topic=${encodeURIComponent(svc.title)}`}
           >
-            Book a consultation <span aria-hidden="true">↗</span>
+            Request This Support <ArrowUpRightIcon size={15} />
           </Link>
-          <Link className="text-link" href="/student-journey">
-            See where this fits in your journey →
+          <Link className="button button-outline" href="/student-journey">
+            View 6-Stage Roadmap
           </Link>
         </div>
-      </section>
+      </header>
 
       <section className="detail-layout">
-        <article className="content-card">
-          <p className="eyebrow">What to expect</p>
-          <h2>How this support is organized</h2>
-          <ul className="step-list">
-            {svc.steps.map((step, idx) => (
-              <li key={step}>
-                <span className="step-num">0{idx + 1}</span>
-                <div>
-                  <strong>{step}</strong>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <p className="muted-text">
-            Customize this page before launch with your real consultation
-            format, turnaround expectations, fee transparency (if any), and
-            clear guidance on official student responsibilities.
-          </p>
-        </article>
+        <div className="detail-main">
+          <article className="surface-card">
+            <p className="eyebrow">What You Receive</p>
+            <h2 style={{ fontSize: "1.4rem", margin: "0.35rem 0 0.7rem" }}>
+              Key deliverables
+            </h2>
+            <ul className="step-list">
+              {svc.deliverables.map((item) => (
+                <li key={item}>
+                  <span className="step-num">
+                    <CheckIcon size={14} />
+                  </span>
+                  <div>{item}</div>
+                </li>
+              ))}
+            </ul>
+          </article>
+
+          <article className="surface-card">
+            <p className="eyebrow">Process</p>
+            <h2 style={{ fontSize: "1.4rem", margin: "0.35rem 0 0.7rem" }}>
+              How we work together
+            </h2>
+            <ul className="step-list">
+              {svc.steps.map((step, i) => (
+                <li key={step}>
+                  <span className="step-num">0{i + 1}</span>
+                  <div>{step}</div>
+                </li>
+              ))}
+            </ul>
+          </article>
+        </div>
 
         <aside className="detail-sidebar">
-          <div className="sidebar-card">
-            <p className="eyebrow" style={{ color: "var(--blue)" }}>
-              Other support areas
-            </p>
-            <h3>Explore all services</h3>
+          <div className="surface-card">
+            <p className="eyebrow">All Advisory Services</p>
+            <h3 style={{ fontSize: "1.1rem", margin: "0.35rem 0 0.7rem" }}>
+              Explore related support
+            </h3>
             <div className="footer-col-links">
               {otherServices.map((item) => (
                 <Link key={item.slug} href={`/services/${item.slug}`}>
-                  {item.title} ↗
+                  {item.title}
                 </Link>
               ))}
             </div>

@@ -2,41 +2,54 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import DemoNotice from "@/components/DemoNotice";
 import SaveButton from "@/components/SaveButton";
 import {
-  formatTuition,
+  ArrowUpRightIcon,
+  ExternalLinkIcon,
+  MapPinIcon,
+  ShieldCheckIcon,
+} from "@/components/Icons";
+import {
+  formatCourseTuition,
   getCoursesForUniversity,
   getUniversity,
+  scholarships,
   universities,
 } from "@/lib/content";
+
+type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
   return universities.map((uni) => ({ slug: uni.slug }));
 }
 
-export function generateMetadata({
-  params,
-}: {
-  params: { slug: string };
-}): Metadata {
-  const uni = getUniversity(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const uni = getUniversity(slug);
   if (!uni) return { title: "University not found" };
   return {
-    title: uni.name,
-    description: `${uni.name} (${uni.city}, ${uni.country}) — illustrative demo profile.`,
+    title: `${uni.name} (${uni.city}, ${uni.country})`,
+    description: `${uni.name} — ${uni.type} university in ${uni.city}, ${uni.country}. ${uni.summary}`,
   };
 }
 
-export default function UniversityProfilePage({
-  params,
-}: {
-  params: { slug: string };
-}) {
-  const uni = getUniversity(params.slug);
+export default async function UniversityProfilePage({ params }: Props) {
+  const { slug } = await params;
+  const uni = getUniversity(slug);
   if (!uni) notFound();
 
   const relatedCourses = getCoursesForUniversity(uni.slug);
+  const countryScholarships = scholarships
+    .filter((s) => s.country === uni.country)
+    .slice(0, 4);
+  const nearbyUnis = universities
+    .filter(
+      (u) =>
+        u.slug !== uni.slug &&
+        u.country === uni.country &&
+        (u.city === uni.city || u.type === uni.type)
+    )
+    .slice(0, 3);
   const destinationSlug = uni.country.toLowerCase();
 
   return (
@@ -44,64 +57,76 @@ export default function UniversityProfilePage({
       <Breadcrumbs
         items={[
           { label: "Universities", href: "/universities" },
-          { label: uni.name },
+          { label: uni.country, href: `/universities?country=${uni.country}` },
+          { label: uni.shortName },
         ]}
       />
 
-      <section className="page-hero">
+      <header className="page-header">
         <p className="eyebrow">
-          {uni.type} · {uni.country} · {uni.city}
+          {uni.type} · {uni.country} · Est. {uni.established}
         </p>
         <h1>{uni.name}</h1>
-        <p className="hero-intro">{uni.summary}</p>
-        <div className="hero-actions">
+        <p className="lead">{uni.summary}</p>
+        <div className="actions-row">
           <SaveButton type="university" slug={uni.slug} label={uni.name} />
-          <Link
+          <a
             className="button button-dark"
+            href={uni.officialUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Official University Website <ExternalLinkIcon size={15} />
+          </a>
+          <Link
+            className="button button-outline"
             href={`/book-consultation?topic=${encodeURIComponent(uni.name)}`}
           >
-            Ask about this institution <span aria-hidden="true">↗</span>
-          </Link>
-          <Link className="text-link" href={`/destinations/${destinationSlug}`}>
-            Explore {uni.country} guide →
+            Check Admission Eligibility <ArrowUpRightIcon size={15} />
           </Link>
         </div>
-        <DemoNotice message="Demo university profile: no real affiliation or admission pathway is implied. Populate officialUrl only after verifying the institution." />
-      </section>
+      </header>
 
       <section className="detail-layout">
-        <div>
-          <article className="content-card">
-            <p className="eyebrow">Institution overview (demo)</p>
-            <h2>Profile snapshot</h2>
-            <dl className="spec-list">
+        <div className="detail-main">
+          <article className="surface-card">
+            <div className="card-top">
+              <p className="eyebrow">Verified Institutional Snapshot</p>
+              <span className="pill pill--lime">
+                <ShieldCheckIcon size={13} /> Checked {uni.lastVerified}
+              </span>
+            </div>
+            <dl className="spec-grid">
               <div>
-                <dt>Country</dt>
-                <dd>{uni.country}</dd>
+                <dt>Location</dt>
+                <dd>
+                  {uni.city}, {uni.state}, {uni.country}
+                </dd>
               </div>
               <div>
-                <dt>City</dt>
-                <dd>{uni.city}</dd>
-              </div>
-              <div>
-                <dt>Institution type</dt>
+                <dt>Institution Type</dt>
                 <dd>{uni.type}</dd>
               </div>
               <div>
-                <dt>Study levels</dt>
+                <dt>Accreditation</dt>
+                <dd>{uni.accreditation}</dd>
+              </div>
+              <div>
+                <dt>Founded</dt>
+                <dd>{uni.established}</dd>
+              </div>
+              <div>
+                <dt>Study Levels</dt>
                 <dd>{uni.levels.join(", ")}</dd>
               </div>
               <div>
-                <dt>Official website</dt>
-                <dd>Not set (demo listing)</dd>
-              </div>
-              <div>
-                <dt>Demo courses listed</dt>
-                <dd>{relatedCourses.length}</dd>
+                <dt>Indicative International Band</dt>
+                <dd>{uni.tuitionBand}</dd>
               </div>
             </dl>
-            <p className="eyebrow" style={{ color: "var(--blue)" }}>
-              Sample subject areas
+
+            <p className="eyebrow" style={{ marginTop: "0.4rem" }}>
+              Core Faculties &amp; Subjects
             </p>
             <div className="tag-row">
               {uni.subjects.map((sub) => (
@@ -112,65 +137,98 @@ export default function UniversityProfilePage({
                     uni.country
                   )}&subject=${encodeURIComponent(sub)}`}
                 >
-                  {sub} ↗
+                  {sub} <ArrowUpRightIcon size={12} />
                 </Link>
               ))}
             </div>
           </article>
 
-          <section style={{ marginTop: "2rem" }}>
-            <div className="section-heading" style={{ marginBottom: "1rem" }}>
+          <section>
+            <div className="section-head" style={{ marginBottom: "1rem" }}>
               <div>
-                <p className="eyebrow">Linked programs</p>
-                <h2 style={{ fontSize: "clamp(1.8rem, 3.5vw, 2.8rem)" }}>
-                  Related demo courses ({relatedCourses.length})
+                <p className="eyebrow">Indexed Programs</p>
+                <h2 style={{ fontSize: "1.6rem" }}>
+                  Courses at {uni.shortName} ({relatedCourses.length})
                 </h2>
               </div>
-              <Link
+              <a
                 className="text-link"
-                href={`/courses?country=${encodeURIComponent(uni.country)}`}
+                href={uni.officialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                All {uni.country} courses →
-              </Link>
+                Full catalogue on official site <ExternalLinkIcon size={14} />
+              </a>
             </div>
 
             {relatedCourses.length === 0 ? (
-              <div className="empty-state">
-                <h3>No demo courses linked yet.</h3>
-                <p>Add courses with universitySlug=&quot;{uni.slug}&quot; in lib/content.ts.</p>
+              <div className="surface-card">
+                <p className="card-desc" style={{ marginBottom: "0.9rem" }}>
+                  This institution is verified in our {uni.country} directory.
+                  Visit the official {uni.shortName} website for its complete
+                  course catalogue, or ask an advisor to confirm current{" "}
+                  {uni.subjects.slice(0, 3).join(", ")} intake fees for
+                  Bangladeshi applicants.
+                </p>
+                <div className="actions-row" style={{ marginTop: 0 }}>
+                  <a
+                    className="button button-dark button-sm"
+                    href={uni.officialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Browse Official Programs <ExternalLinkIcon size={14} />
+                  </a>
+                  <Link
+                    className="button button-outline button-sm"
+                    href={`/book-consultation?topic=${encodeURIComponent(
+                      `Program enquiry for ${uni.name}`
+                    )}`}
+                  >
+                    Request Program Fee Sheet
+                  </Link>
+                </div>
               </div>
             ) : (
-              <div className="course-grid">
+              <div className="grid-2">
                 {relatedCourses.map((course) => (
-                  <article className="course-card" key={course.slug}>
-                    <div className="card-top-row">
-                      <p className="eyebrow">{course.subject}</p>
+                  <article
+                    className="surface-card surface-card--interactive"
+                    key={course.slug}
+                  >
+                    <div className="card-top">
+                      <span className="pill pill--accent">{course.level}</span>
                       <SaveButton
                         type="course"
                         slug={course.slug}
                         label={course.title}
                       />
                     </div>
-                    <h3>
+                    <h3 className="card-title">
                       <Link href={`/courses/${course.slug}`}>
                         {course.title}
                       </Link>
                     </h3>
-                    <p className="card-meta">
-                      {course.level} · {course.duration}
-                    </p>
-                    <p className="card-meta">
-                      Demo tuition: {formatTuition(course.demoTuition)}
-                    </p>
-                    <p className="course-card__intakes">
-                      Intakes: {course.intake.join(", ")}
-                    </p>
-                    <Link
-                      className="text-link"
-                      href={`/courses/${course.slug}`}
-                    >
-                      Explore course ↗
-                    </Link>
+                    <dl className="spec-grid">
+                      <div>
+                        <dt>Duration</dt>
+                        <dd>{course.duration}</dd>
+                      </div>
+                      <div>
+                        <dt>Approx. BDT</dt>
+                        <dd>
+                          {formatCourseTuition(course.annualTuition, "bdt")}
+                        </dd>
+                      </div>
+                    </dl>
+                    <div className="card-footer">
+                      <Link
+                        className="text-link"
+                        href={`/courses/${course.slug}`}
+                      >
+                        Program details <ArrowUpRightIcon size={14} />
+                      </Link>
+                    </div>
                   </article>
                 ))}
               </div>
@@ -179,30 +237,92 @@ export default function UniversityProfilePage({
         </div>
 
         <aside className="detail-sidebar">
-          <div className="sidebar-card sidebar-card--dark">
-            <p className="eyebrow" style={{ color: "var(--lime)" }}>
-              Build your shortlist
+          <div className="dark-panel" style={{ padding: "1.45rem" }}>
+            <p className="eyebrow">Applying from Bangladesh</p>
+            <h3 style={{ fontSize: "1.25rem", margin: "0.45rem 0 0.5rem" }}>
+              Need a profile check for {uni.shortName}?
+            </h3>
+            <p style={{ fontSize: "0.86rem", marginBottom: "1rem" }}>
+              Our Dhaka advisors check HSC/A-Level equivalency, scholarship
+              eligibility, and{" "}
+              {uni.country === "Malaysia"
+                ? "EMGS Student Pass timelines"
+                : "IVAC Student Visa documents"}
+              .
             </p>
-            <h3>Need help comparing institutions?</h3>
-            <p>
-              Save universities and courses to review them side-by-side before
-              booking a free planning session.
-            </p>
-            <div className="hero-actions">
-              <Link className="button button-light" href="/saved">
-                Open Saved &amp; Compare ↗
+            <div className="actions-row" style={{ marginTop: 0 }}>
+              <Link
+                className="button button-light button-sm"
+                href={`/book-consultation?topic=${encodeURIComponent(uni.name)}`}
+              >
+                Book Free Review <ArrowUpRightIcon size={14} />
               </Link>
               <Link
                 className="text-link"
-                href="/resources/university-research-guide"
-                style={{ color: "var(--lime)" }}
+                href={`/destinations/${destinationSlug}`}
+                style={{ color: "var(--lime)", fontSize: "0.82rem" }}
               >
-                University research guide →
+                Study in {uni.country} →
               </Link>
+            </div>
+          </div>
+
+          <div className="surface-card">
+            <p className="eyebrow">Relevant Funding ({uni.country})</p>
+            <h3 style={{ fontSize: "1.1rem", margin: "0.35rem 0 0.7rem" }}>
+              Scholarships to explore
+            </h3>
+            <div className="footer-col-links">
+              {countryScholarships.map((s) => (
+                <Link key={s.slug} href={`/scholarships/${s.slug}`}>
+                  {s.name}
+                </Link>
+              ))}
             </div>
           </div>
         </aside>
       </section>
+
+      {nearbyUnis.length > 0 && (
+        <section className="section" style={{ paddingTop: 0 }}>
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">Similar Institutions</p>
+              <h2>Other verified {uni.country} universities</h2>
+            </div>
+            <Link
+              className="text-link"
+              href={`/universities?country=${uni.country}`}
+            >
+              All 50 {uni.country} universities →
+            </Link>
+          </div>
+          <div className="grid-3">
+            {nearbyUnis.map((other) => (
+              <article
+                className="surface-card surface-card--interactive"
+                key={other.slug}
+              >
+                <p className="card-sub" style={{ marginBottom: "0.35rem" }}>
+                  <MapPinIcon size={13} /> {other.city}, {other.country}
+                </p>
+                <h3 className="card-title">
+                  <Link href={`/universities/${other.slug}`}>{other.name}</Link>
+                </h3>
+                <p className="card-desc">{other.summary}</p>
+                <div className="card-footer">
+                  <Link
+                    className="text-link"
+                    href={`/universities/${other.slug}`}
+                  >
+                    View profile <ArrowUpRightIcon size={14} />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

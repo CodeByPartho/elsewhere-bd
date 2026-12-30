@@ -1,6 +1,7 @@
 "use client";
 
 import { useShortlist } from "@/lib/shortlist";
+import { BookmarkIcon } from "@/components/Icons";
 
 type SaveButtonProps = {
   type: "course" | "university";
@@ -24,7 +25,7 @@ export default function SaveButton({ type, slug, label }: SaveButtonProps) {
           : `Save ${label ?? type} to shortlist`
       }
     >
-      <span aria-hidden="true">{saved ? "★" : "☆"}</span>
+      <BookmarkIcon size={14} filled={saved} />
       <span>{saved ? "Saved" : "Save"}</span>
     </button>
   );

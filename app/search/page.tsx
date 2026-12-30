@@ -4,9 +4,9 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import SearchClient from "./SearchClient";
 
 export const metadata: Metadata = {
-  title: "Search",
+  title: "Site-Wide Search — 100 Universities, Courses & Scholarships",
   description:
-    "Search across demo courses, universities, scholarships, planning guides, and events.",
+    "Search across 100 verified Indian and Malaysian universities, 60 courses, 14 scholarships, guides, and upcoming info sessions.",
 };
 
 export default function SearchPage() {
@@ -17,8 +17,8 @@ export default function SearchPage() {
       </div>
       <Suspense
         fallback={
-          <div className="wrap page-hero">
-            <p className="muted-text">Loading site search…</p>
+          <div className="wrap page-header">
+            <p className="muted-text">Loading search…</p>
           </div>
         }
       >

@@ -6,19 +6,19 @@ import {
   resources,
   scholarships,
   services,
+  SITE_CONFIG,
   studentJourney,
   universities,
 } from "@/lib/content";
-
-const BASE_URL = "https://elsewhere-bd.example";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "",
     "/destinations",
-    "/courses",
     "/universities",
+    "/courses",
     "/scholarships",
+    "/tools/budget-calculator",
     "/student-journey",
     "/services",
     "/resources",
@@ -34,8 +34,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const dynamicRoutes = [
     ...destinations.map((d) => `/destinations/${d.slug}`),
-    ...courses.map((c) => `/courses/${c.slug}`),
     ...universities.map((u) => `/universities/${u.slug}`),
+    ...courses.map((c) => `/courses/${c.slug}`),
     ...scholarships.map((s) => `/scholarships/${s.slug}`),
     ...studentJourney.map((j) => `/student-journey/${j.slug}`),
     ...services.map((s) => `/services/${s.slug}`),
@@ -45,7 +45,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const now = new Date();
   return [...staticRoutes, ...dynamicRoutes].map((route) => ({
-    url: `${BASE_URL}${route || "/"}`,
+    url: `${SITE_CONFIG.baseUrl}${route || "/"}`,
     lastModified: now,
     changeFrequency: route === "" ? "weekly" : "monthly",
     priority: route === "" ? 1 : 0.7,

@@ -3,28 +3,29 @@ import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { ShortlistProvider } from "@/lib/shortlist";
+import { SITE_CONFIG } from "@/lib/content";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://elsewhere-bd.example"),
+  metadataBase: new URL(SITE_CONFIG.baseUrl),
   title: {
-    default: "Elsewhere Bangladesh | Study in India and Malaysia",
+    default: "Elsewhere Bangladesh | Study in India & Malaysia — 100 Verified Universities",
     template: "%s | Elsewhere Bangladesh",
   },
   description:
-    "Explore study options in India and Malaysia with clear guidance, course discovery, university profiles, and planning resources for students in Bangladesh.",
+    "Independent international education advisory in Dhaka helping Bangladeshi students compare 100 verified universities, 60 programs, scholarships, and BDT study budgets across India and Malaysia.",
   openGraph: {
     type: "website",
     locale: "en_US",
-    siteName: "Elsewhere Bangladesh",
-    title: "Elsewhere Bangladesh | Study in India and Malaysia",
+    siteName: SITE_CONFIG.fullName,
+    title: "Elsewhere Bangladesh | Study in India & Malaysia",
     description:
-      "Study-abroad guidance, course finder, university directory, and planning tools for students in Bangladesh.",
+      "Compare 100 verified Indian and Malaysian universities, 60 programs, ICCR & MIS scholarships, and BDT budgets for students in Bangladesh.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Elsewhere Bangladesh | Study in India and Malaysia",
+    title: "Elsewhere Bangladesh | Study in India & Malaysia",
     description:
-      "Explore study options in India and Malaysia with guidance for students in Bangladesh.",
+      "100 verified universities, 60 programs, scholarships, and visa guides for Bangladeshi students.",
   },
 };
 

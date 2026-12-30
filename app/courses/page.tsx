@@ -4,20 +4,20 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import CourseFinderClient from "./CourseFinderClient";
 
 export const metadata: Metadata = {
-  title: "Find a Course",
+  title: "Course Finder — India & Malaysia Programs",
   description:
-    "Search and filter demo study-abroad courses in India and Malaysia by subject, study level, and intake.",
+    "Search and filter 60 undergraduate, foundation, and postgraduate courses across accredited universities in India and Malaysia.",
 };
 
 export default function CoursesPage() {
   return (
     <main>
       <div className="wrap">
-        <Breadcrumbs items={[{ label: "Courses" }]} />
+        <Breadcrumbs items={[{ label: "Course Finder" }]} />
       </div>
       <Suspense
         fallback={
-          <div className="wrap page-hero">
+          <div className="wrap page-header">
             <p className="muted-text">Loading course finder…</p>
           </div>
         }

@@ -2,35 +2,37 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import DemoNotice from "@/components/DemoNotice";
+import {
+  ArrowUpRightIcon,
+  ExternalLinkIcon,
+  ShieldCheckIcon,
+} from "@/components/Icons";
 import { getScholarship, scholarships } from "@/lib/content";
+
+type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
   return scholarships.map((award) => ({ slug: award.slug }));
 }
 
-export function generateMetadata({
-  params,
-}: {
-  params: { slug: string };
-}): Metadata {
-  const award = getScholarship(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const award = getScholarship(slug);
   if (!award) return { title: "Scholarship not found" };
   return {
     title: award.name,
-    description: award.summary,
+    description: `${award.provider} — ${award.coverage}. ${award.summary}`,
   };
 }
 
-export default function ScholarshipDetailPage({
-  params,
-}: {
-  params: { slug: string };
-}) {
-  const award = getScholarship(params.slug);
+export default async function ScholarshipDetailPage({ params }: Props) {
+  const { slug } = await params;
+  const award = getScholarship(slug);
   if (!award) notFound();
 
-  const related = scholarships.filter((s) => s.slug !== award.slug).slice(0, 3);
+  const related = scholarships
+    .filter((s) => s.slug !== award.slug && s.country === award.country)
+    .slice(0, 3);
 
   return (
     <main className="wrap">
@@ -41,106 +43,144 @@ export default function ScholarshipDetailPage({
         ]}
       />
 
-      <section className="page-hero">
+      <header className="page-header">
         <p className="eyebrow">
-          Demo scholarship ·{" "}
-          {award.country === "Both" ? "India & Malaysia" : award.country}
+          {award.category} · {award.country}
         </p>
         <h1>{award.name}</h1>
-        <p className="hero-intro">{award.summary}</p>
-        <DemoNotice message="Illustrative scholarship record only. Replace with verified eligibility, award value, closing date, last-checked date, and officialUrl before publishing." />
-      </section>
+        <p className="lead">{award.summary}</p>
+        <div className="actions-row">
+          <a
+            className="button button-dark"
+            href={award.officialUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open Official Portal <ExternalLinkIcon size={15} />
+          </a>
+          <Link
+            className="button button-outline"
+            href={`/book-consultation?topic=${encodeURIComponent(award.name)}`}
+          >
+            Check My Eligibility <ArrowUpRightIcon size={15} />
+          </Link>
+        </div>
+      </header>
 
       <section className="detail-layout">
-        <article className="content-card">
-          <p className="eyebrow">Award details (demo)</p>
-          <h2>Funding summary</h2>
-          <dl className="spec-list">
-            <div>
-              <dt>Destination</dt>
-              <dd>
-                {award.country === "Both" ? "India & Malaysia" : award.country}
-              </dd>
+        <div className="detail-main">
+          <article className="surface-card">
+            <div className="card-top">
+              <p className="eyebrow">Award Summary</p>
+              <span className="pill pill--lime">
+                <ShieldCheckIcon size={13} /> Verified {award.lastVerified}
+              </span>
             </div>
-            <div>
-              <dt>Study levels</dt>
-              <dd>{award.level.join(", ")}</dd>
-            </div>
-            <div>
-              <dt>Illustrative value</dt>
-              <dd>{award.demoValue}</dd>
-            </div>
-            <div>
-              <dt>Official provider link</dt>
-              <dd>Not set (demo listing)</dd>
-            </div>
-          </dl>
 
-          <h3>Eligibility note</h3>
-          <p className="muted-text">{award.eligibilityNote}</p>
+            <dl className="spec-grid">
+              <div>
+                <dt>Awarding Body</dt>
+                <dd>{award.provider}</dd>
+              </div>
+              <div>
+                <dt>Destination</dt>
+                <dd>{award.country}</dd>
+              </div>
+              <div>
+                <dt>Eligible Study Levels</dt>
+                <dd>{award.levels.join(", ")}</dd>
+              </div>
+              <div>
+                <dt>Typical Application Window</dt>
+                <dd>{award.typicalWindow}</dd>
+              </div>
+            </dl>
 
-          <h3>Deadline note</h3>
-          <p className="muted-text">{award.deadlineNote}</p>
-        </article>
+            <h2 style={{ fontSize: "1.25rem", margin: "0.5rem 0 0.35rem" }}>
+              Funding Coverage
+            </h2>
+            <p className="muted-text">{award.coverage}</p>
+
+            <h2 style={{ fontSize: "1.25rem", margin: "1rem 0 0.35rem" }}>
+              Key Eligibility Requirements
+            </h2>
+            <ul className="step-list">
+              {award.eligibility.map((item, idx) => (
+                <li key={item}>
+                  <span className="step-num">0{idx + 1}</span>
+                  <div>{item}</div>
+                </li>
+              ))}
+            </ul>
+          </article>
+        </div>
 
         <aside className="detail-sidebar">
-          <div className="sidebar-card sidebar-card--dark">
-            <p className="eyebrow" style={{ color: "var(--lime)" }}>
-              Funding guidance
+          <div className="dark-panel" style={{ padding: "1.45rem" }}>
+            <p className="eyebrow">Scholarship Advisory</p>
+            <h3 style={{ fontSize: "1.25rem", margin: "0.45rem 0 0.5rem" }}>
+              Prepare your application before portals open.
+            </h3>
+            <p style={{ fontSize: "0.86rem", marginBottom: "1rem" }}>
+              Government schemes close quickly. Confirm exact dates and active
+              rules on the official provider link before submitting.
             </p>
-            <h3>Planning your study budget?</h3>
-            <p>
-              Discuss confirmed funding questions and budget planning steps with
-              an advisor.
-            </p>
-            <div className="hero-actions">
+            <div className="actions-row" style={{ marginTop: 0 }}>
               <Link
-                className="button button-light"
-                href={`/book-consultation?topic=${encodeURIComponent(
-                  award.name
-                )}`}
+                className="button button-light button-sm"
+                href={`/book-consultation?topic=${encodeURIComponent(award.name)}`}
               >
-                Ask about funding ↗
+                Book Strategy Call <ArrowUpRightIcon size={14} />
               </Link>
               <Link
                 className="text-link"
-                href="/resources/budget-planner-guide"
-                style={{ color: "var(--lime)" }}
+                href="/tools/budget-calculator"
+                style={{ color: "var(--lime)", fontSize: "0.82rem" }}
               >
-                Read study budget guide →
+                Calculate Net Budget →
               </Link>
             </div>
           </div>
         </aside>
       </section>
 
-      <section className="section">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">Other demo awards</p>
-            <h2>Keep exploring</h2>
+      {related.length > 0 && (
+        <section className="section" style={{ paddingTop: 0 }}>
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">More Funding in {award.country}</p>
+              <h2>Related scholarships</h2>
+            </div>
+            <Link className="text-link" href="/scholarships">
+              All {scholarships.length} awards →
+            </Link>
           </div>
-          <Link className="text-link" href="/scholarships">
-            All demo scholarships →
-          </Link>
-        </div>
-        <div className="card-grid card-grid--three">
-          {related.map((item) => (
-            <article className="content-card" key={item.slug}>
-              <p className="eyebrow">
-                {item.country === "Both" ? "India & Malaysia" : item.country}
-              </p>
-              <h3>
-                <Link href={`/scholarships/${item.slug}`}>{item.name}</Link>
-              </h3>
-              <p className="card-meta">{item.demoValue}</p>
-              <Link className="text-link" href={`/scholarships/${item.slug}`}>
-                View details ↗
-              </Link>
-            </article>
-          ))}
-        </div>
-      </section>
+          <div className="grid-3">
+            {related.map((item) => (
+              <article
+                className="surface-card surface-card--interactive"
+                key={item.slug}
+              >
+                <span className="pill pill--lime" style={{ width: "fit-content", marginBottom: "0.5rem" }}>
+                  {item.category}
+                </span>
+                <h3 className="card-title">
+                  <Link href={`/scholarships/${item.slug}`}>{item.name}</Link>
+                </h3>
+                <p className="card-desc">{item.coverage}</p>
+                <div className="card-footer">
+                  <Link
+                    className="text-link"
+                    href={`/scholarships/${item.slug}`}
+                  >
+                    View award <ArrowUpRightIcon size={14} />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

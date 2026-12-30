@@ -3,22 +3,26 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+} from "@/components/Icons";
+import {
   getJourneyStep,
   getResource,
   getService,
   studentJourney,
 } from "@/lib/content";
 
+type Props = { params: Promise<{ slug: string }> };
+
 export function generateStaticParams() {
   return studentJourney.map((step) => ({ slug: step.slug }));
 }
 
-export function generateMetadata({
-  params,
-}: {
-  params: { slug: string };
-}): Metadata {
-  const step = getJourneyStep(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const step = getJourneyStep(slug);
   if (!step) return { title: "Stage not found" };
   return {
     title: `Stage ${step.number}: ${step.title}`,
@@ -26,12 +30,9 @@ export function generateMetadata({
   };
 }
 
-export default function JourneyStagePage({
-  params,
-}: {
-  params: { slug: string };
-}) {
-  const step = getJourneyStep(params.slug);
+export default async function JourneyStagePage({ params }: Props) {
+  const { slug } = await params;
+  const step = getJourneyStep(slug);
   if (!step) notFound();
 
   const currentIdx = studentJourney.findIndex((s) => s.slug === step.slug);
@@ -42,41 +43,47 @@ export default function JourneyStagePage({
       : null;
 
   const linkedResources = step.relatedResources
-    .map((slug) => getResource(slug))
+    .map((s) => getResource(s))
     .filter((r): r is NonNullable<typeof r> => Boolean(r));
-
   const linkedServices = step.relatedServices
-    .map((slug) => getService(slug))
+    .map((s) => getService(s))
     .filter((s): s is NonNullable<typeof s> => Boolean(s));
 
   return (
     <main className="wrap">
       <Breadcrumbs
         items={[
-          { label: "Student journey", href: "/student-journey" },
+          { label: "Student Journey", href: "/student-journey" },
           { label: `${step.number} · ${step.title}` },
         ]}
       />
 
-      <section className="page-hero">
-        <p className="eyebrow">Student journey · Stage {step.number} of 06</p>
+      <header className="page-header">
+        <p className="eyebrow">Stage {step.number} of 06</p>
         <h1>{step.title}</h1>
-        <p className="hero-intro">{step.summary}</p>
-        <div className="hero-actions">
+        <p className="lead">{step.summary}</p>
+        <div className="actions-row">
           <Link className="button button-dark" href={step.primaryTool.href}>
-            {step.primaryTool.label} <span aria-hidden="true">↗</span>
+            {step.primaryTool.label} <ArrowUpRightIcon size={15} />
           </Link>
-          <Link className="text-link" href="/book-consultation">
-            Talk through this stage →
+          <Link
+            className="button button-outline"
+            href={`/book-consultation?topic=${encodeURIComponent(
+              `Stage ${step.number}: ${step.title}`
+            )}`}
+          >
+            Get Advisor Support
           </Link>
         </div>
-      </section>
+      </header>
 
       <section className="detail-layout">
-        <div>
-          <article className="content-card">
-            <p className="eyebrow">Recommended actions</p>
-            <h2>What to focus on in Stage {step.number}</h2>
+        <div className="detail-main">
+          <article className="surface-card">
+            <p className="eyebrow">Action Checklist</p>
+            <h2 style={{ fontSize: "1.4rem", margin: "0.35rem 0 0.5rem" }}>
+              Core tasks for Stage {step.number}
+            </h2>
             <ul className="step-list">
               {step.actions.map((action, idx) => (
                 <li key={action}>
@@ -90,43 +97,52 @@ export default function JourneyStagePage({
           </article>
 
           {linkedResources.length > 0 && (
-            <section style={{ marginTop: "2rem" }}>
-              <p className="eyebrow" style={{ color: "var(--blue)" }}>
-                Helpful planning guides
+            <section>
+              <p className="eyebrow" style={{ marginBottom: "0.4rem" }}>
+                Recommended Reading
               </p>
-              <h2 style={{ fontSize: "clamp(1.7rem, 3vw, 2.5rem)" }}>
-                Resources for this stage
+              <h2 style={{ fontSize: "1.5rem", marginBottom: "1rem" }}>
+                Guides for this stage
               </h2>
-              <div className="card-grid">
+              <div className="grid-2">
                 {linkedResources.map((res) => (
-                  <article className="content-card" key={res.slug}>
-                    <p className="eyebrow">
+                  <article
+                    className="surface-card surface-card--interactive"
+                    key={res.slug}
+                  >
+                    <p className="eyebrow" style={{ marginBottom: "0.4rem" }}>
                       {res.category} · {res.readTime}
                     </p>
-                    <h3>
+                    <h3 className="card-title">
                       <Link href={`/resources/${res.slug}`}>{res.title}</Link>
                     </h3>
-                    <p className="muted-text">{res.summary}</p>
-                    <Link className="text-link" href={`/resources/${res.slug}`}>
-                      Read guide ↗
-                    </Link>
+                    <p className="card-desc">{res.summary}</p>
+                    <div className="card-footer">
+                      <Link
+                        className="text-link"
+                        href={`/resources/${res.slug}`}
+                      >
+                        Read guide <ArrowUpRightIcon size={14} />
+                      </Link>
+                    </div>
                   </article>
                 ))}
               </div>
             </section>
           )}
 
-          <nav className="stage-nav" aria-label="Journey stage navigation">
+          <nav className="stage-nav" aria-label="Journey navigation">
             {prevStep ? (
               <Link
                 className="button button-outline"
                 href={`/student-journey/${prevStep.slug}`}
               >
-                ← Stage {prevStep.number}: {prevStep.title}
+                <ArrowLeftIcon size={15} /> Stage {prevStep.number}:{" "}
+                {prevStep.title}
               </Link>
             ) : (
               <Link className="button button-outline" href="/student-journey">
-                ← All stages
+                <ArrowLeftIcon size={15} /> All Stages
               </Link>
             )}
             {nextStep ? (
@@ -134,11 +150,12 @@ export default function JourneyStagePage({
                 className="button button-dark"
                 href={`/student-journey/${nextStep.slug}`}
               >
-                Next · Stage {nextStep.number}: {nextStep.title} →
+                Stage {nextStep.number}: {nextStep.title}{" "}
+                <ArrowRightIcon size={15} />
               </Link>
             ) : (
               <Link className="button button-dark" href="/book-consultation">
-                Book a consultation ↗
+                Book Consultation <ArrowUpRightIcon size={15} />
               </Link>
             )}
           </nav>
@@ -146,39 +163,35 @@ export default function JourneyStagePage({
 
         <aside className="detail-sidebar">
           {linkedServices.length > 0 && (
-            <div className="sidebar-card">
-              <p className="eyebrow" style={{ color: "var(--blue)" }}>
-                Related support
-              </p>
-              <h3>Services for Stage {step.number}</h3>
+            <div className="surface-card">
+              <p className="eyebrow">Matching Advisory Service</p>
               {linkedServices.map((svc) => (
-                <div key={svc.slug} style={{ marginBottom: "1rem" }}>
-                  <strong>{svc.title}</strong>
-                  <p className="muted-text" style={{ marginBottom: "0.4rem" }}>
-                    {svc.summary}
-                  </p>
+                <div key={svc.slug} style={{ marginTop: "0.6rem" }}>
+                  <h3 className="card-title" style={{ fontSize: "1.1rem" }}>
+                    {svc.title}
+                  </h3>
+                  <p className="card-desc">{svc.summary}</p>
                   <Link className="text-link" href={`/services/${svc.slug}`}>
-                    Explore service ↗
+                    See service scope <ArrowUpRightIcon size={14} />
                   </Link>
                 </div>
               ))}
             </div>
           )}
 
-          <div className="sidebar-card sidebar-card--dark">
-            <p className="eyebrow" style={{ color: "var(--lime)" }}>
-              All 6 stages
+          <div className="dark-panel" style={{ padding: "1.35rem" }}>
+            <p className="eyebrow" style={{ marginBottom: "0.75rem" }}>
+              All 6 Stages
             </p>
-            <div className="footer-col-links" style={{ marginTop: "0.8rem" }}>
+            <div className="footer-col-links">
               {studentJourney.map((item) => (
                 <Link
                   key={item.slug}
                   href={`/student-journey/${item.slug}`}
                   style={{
                     color:
-                      item.slug === step.slug
-                        ? "var(--lime)"
-                        : "var(--paper)",
+                      item.slug === step.slug ? "var(--lime)" : "#f7f4ee",
+                    fontWeight: item.slug === step.slug ? 700 : 500,
                   }}
                 >
                   {item.number} · {item.title}

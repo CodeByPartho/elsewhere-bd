@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import DemoNotice from "@/components/DemoNotice";
 import {
-  formatTuition,
+  ArrowUpRightIcon,
+  ExternalLinkIcon,
+  PrinterIcon,
+} from "@/components/Icons";
+import {
+  formatCourseTuition,
   getCourse,
   getCoursesForUniversity,
   getUniversity,
@@ -25,72 +29,73 @@ export default function SavedPage() {
 
   const shortlistSummary = [
     ...courseItems.map((c) => c.title),
-    ...universityItems.map((u) => u.name),
+    ...universityItems.map((u) => u.shortName),
   ].join(", ");
 
   return (
-    <main className="wrap" style={{ paddingBottom: "5rem" }}>
+    <main className="wrap" style={{ paddingBottom: "4.5rem" }}>
       <Breadcrumbs items={[{ label: "Saved & Compare" }]} />
 
-      <section className="page-hero">
-        <p className="eyebrow">Your shortlist</p>
+      <header className="page-header">
+        <p className="eyebrow">Personal Shortlist</p>
         <h1>
-          Saved items &amp; <em>comparison.</em>
+          Compare saved courses &amp; <em>universities.</em>
         </h1>
-        <p className="hero-intro">
-          Items you save are stored locally in your browser so you can compare
-          courses and universities side-by-side and bring your shortlist to a
-          consultation.
+        <p className="lead">
+          Your shortlist persists automatically in your browser. Print a clean
+          comparison table for family discussions or send your selections
+          directly into a consultation booking.
         </p>
-        <div className="hero-actions">
-          {totalSaved > 0 && (
-            <>
-              <Link
-                className="button button-dark"
-                href={`/book-consultation?topic=${encodeURIComponent(
-                  `My shortlist: ${shortlistSummary}`
-                )}`}
-              >
-                Discuss shortlist with an advisor ↗
-              </Link>
-              <button
-                type="button"
-                className="button button-outline"
-                onClick={clearAll}
-              >
-                Clear all saved ({totalSaved})
-              </button>
-            </>
-          )}
-        </div>
-        <DemoNotice
-          compact
-          message="Prototype storage: shortlist is saved in localStorage on this browser. All compared figures are illustrative demo values."
-        />
-      </section>
+        {totalSaved > 0 && (
+          <div className="actions-row">
+            <Link
+              className="button button-dark"
+              href={`/book-consultation?topic=${encodeURIComponent(
+                `My shortlist: ${shortlistSummary}`
+              )}`}
+            >
+              Review Shortlist with Advisor <ArrowUpRightIcon size={15} />
+            </Link>
+            <button
+              type="button"
+              className="button button-outline"
+              onClick={() => window.print()}
+            >
+              <PrinterIcon size={15} /> Print / Save PDF
+            </button>
+            <button
+              type="button"
+              className="button button-outline"
+              onClick={clearAll}
+            >
+              Clear all ({totalSaved})
+            </button>
+          </div>
+        )}
+      </header>
 
       {totalSaved === 0 ? (
         <div className="empty-state">
-          <h2>Your shortlist is empty.</h2>
+          <h2>Your shortlist is currently empty.</h2>
           <p>
-            Click &ldquo;Save&rdquo; on any course or university card to build a
-            side-by-side comparison table here.
+            Click &ldquo;Save&rdquo; on any university or program card across
+            the site to build a side-by-side comparison table here.
           </p>
-          <div className="hero-actions" style={{ justifyContent: "center" }}>
-            <Link className="button button-dark" href="/courses">
-              Browse demo courses ↗
+          <div className="actions-row" style={{ justifyContent: "center" }}>
+            <Link className="button button-dark" href="/universities">
+              Browse 100 Universities <ArrowUpRightIcon size={15} />
             </Link>
-            <Link className="button button-outline" href="/universities">
-              Browse demo universities
+            <Link className="button button-outline" href="/courses">
+              Open Course Finder
             </Link>
           </div>
         </div>
       ) : (
-        <div style={{ display: "grid", gap: "3rem" }}>
+        <div style={{ display: "grid", gap: "2.8rem" }}>
           <section>
-            <div className="results-bar">
-              <h2 style={{ margin: 0, fontSize: "1.8rem" }}>
-                Saved courses ({courseItems.length})
+            <div className="results-toolbar">
+              <h2 style={{ margin: 0, fontSize: "1.45rem" }}>
+                Saved Courses ({courseItems.length})
               </h2>
               <Link className="text-link" href="/courses">
                 Add more courses →
@@ -104,14 +109,14 @@ export default function SavedPage() {
                 <table className="compare-table">
                   <thead>
                     <tr>
-                      <th>Field</th>
+                      <th>Comparison Field</th>
                       {courseItems.map((course) => (
                         <th key={course.slug}>
                           <Link
                             href={`/courses/${course.slug}`}
                             style={{ color: "var(--lime)" }}
                           >
-                            {course.title} ↗
+                            {course.title}
                           </Link>
                         </th>
                       ))}
@@ -119,13 +124,16 @@ export default function SavedPage() {
                   </thead>
                   <tbody>
                     <tr>
-                      <th>Institution</th>
+                      <th>University</th>
                       {courseItems.map((c) => {
                         const uni = getUniversity(c.universitySlug);
                         return (
                           <td key={c.slug}>
                             {uni ? (
-                              <Link href={`/universities/${uni.slug}`}>
+                              <Link
+                                href={`/universities/${uni.slug}`}
+                                style={{ fontWeight: 600 }}
+                              >
                                 {uni.name}
                               </Link>
                             ) : (
@@ -144,10 +152,10 @@ export default function SavedPage() {
                       ))}
                     </tr>
                     <tr>
-                      <th>Subject &amp; level</th>
+                      <th>Level &amp; Subject</th>
                       {courseItems.map((c) => (
                         <td key={c.slug}>
-                          {c.subject} · {c.level}
+                          {c.level} · {c.subject}
                         </td>
                       ))}
                     </tr>
@@ -158,15 +166,27 @@ export default function SavedPage() {
                       ))}
                     </tr>
                     <tr>
-                      <th>Sample intakes</th>
+                      <th>Approx. BDT Tuition</th>
                       {courseItems.map((c) => (
-                        <td key={c.slug}>{c.intake.join(", ")}</td>
+                        <td key={c.slug} className="tabular">
+                          <strong>
+                            {formatCourseTuition(c.annualTuition, "bdt")}
+                          </strong>
+                        </td>
                       ))}
                     </tr>
                     <tr>
-                      <th>Demo tuition</th>
+                      <th>Local Currency</th>
                       {courseItems.map((c) => (
-                        <td key={c.slug}>{formatTuition(c.demoTuition)}</td>
+                        <td key={c.slug} className="tabular">
+                          {formatCourseTuition(c.annualTuition, "local")}
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <th>Intakes</th>
+                      {courseItems.map((c) => (
+                        <td key={c.slug}>{c.intake.join(", ")}</td>
                       ))}
                     </tr>
                     <tr>
@@ -178,7 +198,7 @@ export default function SavedPage() {
                             className="chip"
                             onClick={() => toggleSave("course", c.slug)}
                           >
-                            Remove ✕
+                            Remove
                           </button>
                         </td>
                       ))}
@@ -190,12 +210,12 @@ export default function SavedPage() {
           </section>
 
           <section>
-            <div className="results-bar">
-              <h2 style={{ margin: 0, fontSize: "1.8rem" }}>
-                Saved universities ({universityItems.length})
+            <div className="results-toolbar">
+              <h2 style={{ margin: 0, fontSize: "1.45rem" }}>
+                Saved Universities ({universityItems.length})
               </h2>
               <Link className="text-link" href="/universities">
-                Add more universities →
+                Browse 100 universities →
               </Link>
             </div>
 
@@ -206,14 +226,14 @@ export default function SavedPage() {
                 <table className="compare-table">
                   <thead>
                     <tr>
-                      <th>Field</th>
+                      <th>Comparison Field</th>
                       {universityItems.map((uni) => (
                         <th key={uni.slug}>
                           <Link
                             href={`/universities/${uni.slug}`}
                             style={{ color: "var(--lime)" }}
                           >
-                            {uni.name} ↗
+                            {uni.name}
                           </Link>
                         </th>
                       ))}
@@ -229,28 +249,46 @@ export default function SavedPage() {
                       ))}
                     </tr>
                     <tr>
-                      <th>Type</th>
+                      <th>Type &amp; Founded</th>
                       {universityItems.map((u) => (
-                        <td key={u.slug}>{u.type}</td>
+                        <td key={u.slug}>
+                          {u.type} · Est. {u.established}
+                        </td>
                       ))}
                     </tr>
                     <tr>
-                      <th>Study levels</th>
+                      <th>Accreditation</th>
                       {universityItems.map((u) => (
-                        <td key={u.slug}>{u.levels.join(", ")}</td>
+                        <td key={u.slug}>{u.accreditation}</td>
                       ))}
                     </tr>
                     <tr>
-                      <th>Subjects</th>
+                      <th>Indicative Fee Band</th>
+                      {universityItems.map((u) => (
+                        <td key={u.slug}>{u.tuitionBand}</td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <th>Core Subjects</th>
                       {universityItems.map((u) => (
                         <td key={u.slug}>{u.subjects.join(", ")}</td>
                       ))}
                     </tr>
                     <tr>
-                      <th>Demo courses</th>
+                      <th>Official Portal</th>
                       {universityItems.map((u) => (
                         <td key={u.slug}>
-                          {getCoursesForUniversity(u.slug).length} listed
+                          <a
+                            className="text-link"
+                            href={u.officialUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Visit site <ExternalLinkIcon size={13} />
+                          </a>
+                          <div style={{ fontSize: "0.76rem", color: "var(--muted)", marginTop: "0.2rem" }}>
+                            {getCoursesForUniversity(u.slug).length} indexed courses
+                          </div>
                         </td>
                       ))}
                     </tr>
@@ -263,7 +301,7 @@ export default function SavedPage() {
                             className="chip"
                             onClick={() => toggleSave("university", u.slug)}
                           >
-                            Remove ✕
+                            Remove
                           </button>
                         </td>
                       ))}

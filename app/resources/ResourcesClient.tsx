@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { resources, searchResources } from "@/lib/content";
-import DemoNotice from "@/components/DemoNotice";
+import { ArrowUpRightIcon } from "@/components/Icons";
 
 export default function ResourcesClient() {
   const searchParams = useSearchParams();
@@ -36,40 +36,39 @@ export default function ResourcesClient() {
   );
 
   return (
-    <div className="course-finder">
-      <header className="course-finder__intro">
-        <p className="eyebrow">Student resource hub</p>
-        <h1>
-          Good questions deserve <em>clear answers.</em>
-        </h1>
-        <p className="hero-intro">
-          Planning guides, application checklists, and family discussion tools
-          for students in Bangladesh exploring India and Malaysia.
+    <div className="wrap" style={{ paddingBottom: "4.5rem" }}>
+      <header className="page-header">
+        <p className="eyebrow">
+          Guides &amp; Checklists · {resources.length} Articles
         </p>
-        <DemoNotice
-          compact
-          message="Demo resource library: expand each guide with verified, dated guidance and official links before launch."
-        />
+        <h1>
+          Practical reference guides for <em>Bangladeshi students.</em>
+        </h1>
+        <p className="lead">
+          Detailed walkthroughs covering Indian IVAC Student Visas, Malaysia
+          EMGS eVAL approvals, BDT study budgets, HSC/A-Level equivalency, and
+          MoFA document attestation.
+        </p>
       </header>
 
-      <section className="filter-bar" aria-label="Search resources">
+      <section className="filter-bar" aria-label="Search guides">
         <label>
-          Search guides
+          Search Guides
           <input
             type="search"
             value={query}
             onChange={(e) => updateParam("q", e.target.value)}
-            placeholder="Budget, visa, documents, intake…"
+            placeholder="EMGS, IVAC, IELTS, BDT budget, MoFA…"
           />
         </label>
 
         <label>
-          Category
+          Topic
           <select
             value={category}
             onChange={(e) => updateParam("category", e.target.value)}
           >
-            <option value="">All categories</option>
+            <option value="">All topics</option>
             {categories.map((cat) => (
               <option key={cat} value={cat}>
                 {cat}
@@ -78,16 +77,19 @@ export default function ResourcesClient() {
           </select>
         </label>
 
-        <button
-          type="button"
-          onClick={resetFilters}
-          disabled={!query && !category}
-        >
-          Clear filters
-        </button>
+        {(query || category) && (
+          <button
+            type="button"
+            className="button button-outline"
+            style={{ height: "40px", minHeight: "40px" }}
+            onClick={resetFilters}
+          >
+            Clear
+          </button>
+        )}
       </section>
 
-      <div className="chip-row" role="group" aria-label="Quick category filter">
+      <div className="chip-row" role="group" aria-label="Filter by topic">
         <button
           type="button"
           className={`chip ${!category ? "chip--active" : ""}`}
@@ -107,55 +109,52 @@ export default function ResourcesClient() {
         ))}
       </div>
 
-      <section aria-live="polite">
-        <div className="results-bar">
-          <span>
-            Showing {results.length} demo{" "}
-            {results.length === 1 ? "guide" : "guides"}
-          </span>
-        </div>
+      <div className="results-toolbar" aria-live="polite">
+        <span className="tabular">
+          Showing <strong>{results.length}</strong>{" "}
+          {results.length === 1 ? "guide" : "guides"}
+        </span>
+      </div>
 
-        {results.length === 0 ? (
-          <div className="empty-state">
-            <h2>No guides match that search.</h2>
-            <p>Try a broader keyword or clear the category filter.</p>
-            <button type="button" onClick={resetFilters}>
-              Reset filters
-            </button>
-          </div>
-        ) : (
-          <div className="card-grid">
-            {results.map((item) => (
-              <article className="content-card" key={item.slug}>
-                <div className="card-top-row">
-                  <p className="eyebrow">
-                    {item.category} · {item.readTime}
-                  </p>
-                  <span className="demo-badge">Demo</span>
-                </div>
-                <h2>
-                  <Link href={`/resources/${item.slug}`}>{item.title}</Link>
-                </h2>
-                <p className="muted-text">{item.summary}</p>
-                <div className="tag-row">
-                  {item.sections.slice(0, 3).map((sec) => (
-                    <span className="pill" key={sec}>
-                      {sec}
-                    </span>
-                  ))}
-                </div>
-                <Link
-                  className="text-link"
-                  href={`/resources/${item.slug}`}
-                  style={{ marginTop: "auto" }}
-                >
-                  Read guide <span aria-hidden="true">↗</span>
+      {results.length === 0 ? (
+        <div className="empty-state">
+          <h2>No guides match that search.</h2>
+          <p>Try a broader keyword or clear the topic filter.</p>
+          <button
+            type="button"
+            className="button button-dark"
+            onClick={resetFilters}
+          >
+            Reset filters
+          </button>
+        </div>
+      ) : (
+        <div className="grid-2">
+          {results.map((item) => (
+            <article
+              className="surface-card surface-card--interactive"
+              key={item.slug}
+            >
+              <div className="card-top">
+                <span className="pill pill--accent">{item.category}</span>
+                <span className="pill">{item.readTime}</span>
+              </div>
+              <h2 className="card-title">
+                <Link href={`/resources/${item.slug}`}>{item.title}</Link>
+              </h2>
+              <p className="card-desc">{item.summary}</p>
+              <div className="card-footer">
+                <Link className="text-link" href={`/resources/${item.slug}`}>
+                  Read full guide <ArrowUpRightIcon size={14} />
                 </Link>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
+                <span style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
+                  Updated {item.updatedAt}
+                </span>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
