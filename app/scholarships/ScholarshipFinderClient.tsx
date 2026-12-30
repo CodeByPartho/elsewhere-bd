@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -8,7 +8,11 @@ import {
   searchScholarships,
   type ScholarshipCategory,
 } from "@/lib/content";
-import { ArrowUpRightIcon, ExternalLinkIcon } from "@/components/Icons";
+import {
+  ArrowUpRightIcon,
+  ExternalLinkIcon,
+  SlidersIcon,
+} from "@/components/Icons";
 
 export default function ScholarshipFinderClient() {
   const searchParams = useSearchParams();
@@ -44,6 +48,8 @@ export default function ScholarshipFinderClient() {
     []
   );
   const hasFilters = Boolean(query || country || level || category);
+  const secondaryFilterCount = [country, level, category].filter(Boolean).length;
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   return (
     <div className="wrap" style={{ paddingBottom: "4.5rem" }}>
@@ -60,66 +66,86 @@ export default function ScholarshipFinderClient() {
       </header>
 
       <section className="filter-bar" aria-label="Filter scholarships">
-        <label>
-          Search
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => updateParam("q", e.target.value)}
-            placeholder="ICCR, MIS, SAARC, Monash, Taylor's…"
-          />
-        </label>
+        <div className="filter-bar__primary">
+          <label>
+            Search
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => updateParam("q", e.target.value)}
+              placeholder="ICCR, MIS, SAARC, Monash, Taylor's…"
+            />
+          </label>
 
-        <label>
-          Destination
-          <select
-            value={country}
-            onChange={(e) => updateParam("country", e.target.value)}
-          >
-            <option value="">India &amp; Malaysia</option>
-            <option value="India">India</option>
-            <option value="Malaysia">Malaysia</option>
-          </select>
-        </label>
-
-        <label>
-          Funding Type
-          <select
-            value={category}
-            onChange={(e) => updateParam("category", e.target.value)}
-          >
-            <option value="">All types</option>
-            <option value="Government">Government</option>
-            <option value="SAARC & Regional">SAARC &amp; Regional</option>
-            <option value="University Merit">University Merit</option>
-          </select>
-        </label>
-
-        <label>
-          Study Level
-          <select
-            value={level}
-            onChange={(e) => updateParam("level", e.target.value)}
-          >
-            <option value="">All levels</option>
-            {levels.map((l) => (
-              <option key={l} value={l}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        {hasFilters && (
           <button
             type="button"
-            className="button button-outline"
-            style={{ height: "40px", minHeight: "40px" }}
-            onClick={resetFilters}
+            className={`filter-mobile-toggle ${filtersOpen ? "is-open" : ""}`}
+            aria-expanded={filtersOpen}
+            aria-controls="scholarship-filter-controls"
+            onClick={() => setFiltersOpen((prev) => !prev)}
           >
-            Clear all
+            <SlidersIcon size={15} />
+            <span>Filters</span>
+            {secondaryFilterCount > 0 && (
+              <span className="filter-count">{secondaryFilterCount}</span>
+            )}
           </button>
-        )}
+        </div>
+
+        <div
+          id="scholarship-filter-controls"
+          className={`filter-bar__controls ${filtersOpen ? "is-open" : ""}`}
+        >
+          <label>
+            Destination
+            <select
+              value={country}
+              onChange={(e) => updateParam("country", e.target.value)}
+            >
+              <option value="">India &amp; Malaysia</option>
+              <option value="India">India</option>
+              <option value="Malaysia">Malaysia</option>
+            </select>
+          </label>
+
+          <label>
+            Funding Type
+            <select
+              value={category}
+              onChange={(e) => updateParam("category", e.target.value)}
+            >
+              <option value="">All types</option>
+              <option value="Government">Government</option>
+              <option value="SAARC & Regional">SAARC &amp; Regional</option>
+              <option value="University Merit">University Merit</option>
+            </select>
+          </label>
+
+          <label>
+            Study Level
+            <select
+              value={level}
+              onChange={(e) => updateParam("level", e.target.value)}
+            >
+              <option value="">All levels</option>
+              {levels.map((l) => (
+                <option key={l} value={l}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {hasFilters && (
+            <button
+              type="button"
+              className="button button-outline filter-clear-btn"
+              onClick={resetFilters}
+            >
+              Clear all
+            </button>
+          )}
+        </div>
       </section>
 
       <div className="results-toolbar" aria-live="polite">

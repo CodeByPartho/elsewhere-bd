@@ -91,14 +91,14 @@ export default function BudgetCalculatorClient() {
             className={country === "India" ? "is-active" : ""}
             onClick={() => switchCountry("India")}
           >
-            India (INR ₹)
+            India (INR)
           </button>
           <button
             type="button"
             className={country === "Malaysia" ? "is-active" : ""}
             onClick={() => switchCountry("Malaysia")}
           >
-            Malaysia (MYR RM)
+            Malaysia (MYR)
           </button>
         </div>
 

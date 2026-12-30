@@ -80,7 +80,7 @@ export default function AboutPage() {
               with your parents to compare shortlists.
             </p>
           </div>
-          <div className="actions-row" style={{ marginTop: 0, justifyContent: "flex-end" }}>
+          <div className="actions-row about-cta-actions">
             <Link className="button button-light" href="/book-consultation">
               Book Consultation <ArrowUpRightIcon size={15} />
             </Link>

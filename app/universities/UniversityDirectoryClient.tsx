@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -15,6 +15,7 @@ import {
   ArrowUpRightIcon,
   ExternalLinkIcon,
   MapPinIcon,
+  SlidersIcon,
 } from "@/components/Icons";
 
 const PAGE_SIZE = 12;
@@ -86,6 +87,14 @@ export default function UniversityDirectoryClient() {
   const hasFilters = Boolean(
     query || country || type || city || subject || level || sort !== "alpha"
   );
+  const secondaryFilterCount = [
+    city,
+    type,
+    subject,
+    level,
+    sort !== "alpha" ? sort : "",
+  ].filter(Boolean).length;
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   return (
     <div className="wrap" style={{ paddingBottom: "4.5rem" }}>
@@ -152,97 +161,117 @@ export default function UniversityDirectoryClient() {
       </div>
 
       <section className="filter-bar" aria-label="Filter universities">
-        <label>
-          Search
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => updateParam("q", e.target.value)}
-            placeholder="IIT, Monash, Kolkata, NAAC, MQA…"
-          />
-        </label>
+        <div className="filter-bar__primary">
+          <label>
+            Search
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => updateParam("q", e.target.value)}
+              placeholder="IIT, Monash, Kolkata, NAAC, MQA…"
+            />
+          </label>
 
-        <label>
-          City
-          <select
-            value={city}
-            onChange={(e) => updateParam("city", e.target.value)}
-          >
-            <option value="">All cities ({cities.length})</option>
-            {cities.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label>
-          Institution Type
-          <select
-            value={type}
-            onChange={(e) => updateParam("type", e.target.value)}
-          >
-            <option value="">All types</option>
-            <option value="Public">Public</option>
-            <option value="Private">Private</option>
-            <option value="International Branch">International Branch</option>
-          </select>
-        </label>
-
-        <label>
-          Subject Area
-          <select
-            value={subject}
-            onChange={(e) => updateParam("subject", e.target.value)}
-          >
-            <option value="">All subjects</option>
-            {subjects.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label>
-          Study Level
-          <select
-            value={level}
-            onChange={(e) => updateParam("level", e.target.value)}
-          >
-            <option value="">All levels</option>
-            {levels.map((l) => (
-              <option key={l} value={l}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label>
-          Sort By
-          <select
-            value={sort}
-            onChange={(e) => updateParam("sort", e.target.value)}
-          >
-            <option value="alpha">Name (A–Z)</option>
-            <option value="courses">Most Indexed Courses</option>
-            <option value="oldest">Oldest Established</option>
-            <option value="newest">Newest Established</option>
-          </select>
-        </label>
-
-        {hasFilters && (
           <button
             type="button"
-            className="button button-outline"
-            style={{ height: "40px", minHeight: "40px" }}
-            onClick={resetFilters}
+            className={`filter-mobile-toggle ${filtersOpen ? "is-open" : ""}`}
+            aria-expanded={filtersOpen}
+            aria-controls="uni-filter-controls"
+            onClick={() => setFiltersOpen((prev) => !prev)}
           >
-            Clear all
+            <SlidersIcon size={15} />
+            <span>Filters</span>
+            {secondaryFilterCount > 0 && (
+              <span className="filter-count">{secondaryFilterCount}</span>
+            )}
           </button>
-        )}
+        </div>
+
+        <div
+          id="uni-filter-controls"
+          className={`filter-bar__controls ${filtersOpen ? "is-open" : ""}`}
+        >
+          <label>
+            City
+            <select
+              value={city}
+              onChange={(e) => updateParam("city", e.target.value)}
+            >
+              <option value="">All cities ({cities.length})</option>
+              {cities.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label>
+            Institution Type
+            <select
+              value={type}
+              onChange={(e) => updateParam("type", e.target.value)}
+            >
+              <option value="">All types</option>
+              <option value="Public">Public</option>
+              <option value="Private">Private</option>
+              <option value="International Branch">International Branch</option>
+            </select>
+          </label>
+
+          <label>
+            Subject Area
+            <select
+              value={subject}
+              onChange={(e) => updateParam("subject", e.target.value)}
+            >
+              <option value="">All subjects</option>
+              {subjects.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label>
+            Study Level
+            <select
+              value={level}
+              onChange={(e) => updateParam("level", e.target.value)}
+            >
+              <option value="">All levels</option>
+              {levels.map((l) => (
+                <option key={l} value={l}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label>
+            Sort By
+            <select
+              value={sort}
+              onChange={(e) => updateParam("sort", e.target.value)}
+            >
+              <option value="alpha">Name (A–Z)</option>
+              <option value="courses">Most Indexed Courses</option>
+              <option value="oldest">Oldest Established</option>
+              <option value="newest">Newest Established</option>
+            </select>
+          </label>
+
+          {hasFilters && (
+            <button
+              type="button"
+              className="button button-outline filter-clear-btn"
+              onClick={resetFilters}
+            >
+              Clear all
+            </button>
+          )}
+        </div>
       </section>
 
       <div className="results-toolbar" aria-live="polite">

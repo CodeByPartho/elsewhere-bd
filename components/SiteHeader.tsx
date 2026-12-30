@@ -29,6 +29,17 @@ export default function SiteHeader() {
   }, [pathname]);
 
   useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = "hidden";
+    } else if (!searchOpen) {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      if (!searchOpen) document.body.style.overflow = "";
+    };
+  }, [mobileOpen, searchOpen]);
+
+  useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -173,6 +184,35 @@ export default function SiteHeader() {
         {mobileOpen && (
           <div id="mobile-nav-drawer" className="mobile-drawer">
             <div className="wrap mobile-drawer__inner">
+              <div className="mobile-drawer__top-actions">
+                <Link
+                  className="button button-dark mobile-drawer__cta"
+                  href="/book-consultation"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Book Free Consultation <ArrowUpRightIcon size={15} />
+                </Link>
+                <div className="mobile-drawer__quick-row">
+                  <button
+                    type="button"
+                    className="button button-outline button-sm"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      setSearchOpen(true);
+                    }}
+                  >
+                    <SearchIcon size={14} /> Quick Search
+                  </button>
+                  <Link
+                    className="button button-outline button-sm"
+                    href="/saved"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <BookmarkIcon size={14} filled={totalSaved > 0} /> Saved ({totalSaved})
+                  </Link>
+                </div>
+              </div>
+
               {siteNavigation.map((group) => (
                 <div className="mobile-drawer__group" key={group.label}>
                   {group.children.length > 0 ? (
@@ -180,7 +220,12 @@ export default function SiteHeader() {
                       <p className="eyebrow">{group.label}</p>
                       <div className="mobile-drawer__links">
                         {group.children.map((item) => (
-                          <Link href={item.href} key={item.href}>
+                          <Link
+                            href={item.href}
+                            key={item.href}
+                            className={pathname === item.href ? "is-active" : ""}
+                            onClick={() => setMobileOpen(false)}
+                          >
                             <span>{item.label}</span>
                             <ArrowUpRightIcon size={14} />
                           </Link>
@@ -189,7 +234,11 @@ export default function SiteHeader() {
                     </>
                   ) : (
                     <div className="mobile-drawer__links">
-                      <Link href={group.href}>
+                      <Link
+                        href={group.href}
+                        className={pathname === group.href ? "is-active" : ""}
+                        onClick={() => setMobileOpen(false)}
+                      >
                         <span>{group.label}</span>
                         <ArrowUpRightIcon size={14} />
                       </Link>
@@ -197,24 +246,6 @@ export default function SiteHeader() {
                   )}
                 </div>
               ))}
-              <div className="mobile-drawer__actions">
-                <button
-                  type="button"
-                  className="button button-outline"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    setSearchOpen(true);
-                  }}
-                >
-                  <SearchIcon size={15} /> Quick Search
-                </button>
-                <Link className="button button-outline" href="/saved">
-                  <BookmarkIcon size={15} /> Saved ({totalSaved})
-                </Link>
-                <Link className="button button-dark" href="/book-consultation">
-                  Book Consultation <ArrowUpRightIcon size={15} />
-                </Link>
-              </div>
             </div>
           </div>
         )}

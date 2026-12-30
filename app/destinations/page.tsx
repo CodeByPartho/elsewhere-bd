@@ -78,6 +78,9 @@ export default function DestinationsPage() {
         })}
       </div>
 
+      <p className="table-swipe-hint">
+        Swipe table horizontally to compare India &amp; Malaysia →
+      </p>
       <section className="table-scroll">
         <table className="compare-table">
           <thead>

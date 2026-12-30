@@ -91,7 +91,7 @@ export default function SavedPage() {
           </div>
         </div>
       ) : (
-        <div style={{ display: "grid", gap: "2.8rem" }}>
+        <div className="stack-sections">
           <section>
             <div className="results-toolbar">
               <h2 style={{ margin: 0, fontSize: "1.45rem" }}>
@@ -105,7 +105,11 @@ export default function SavedPage() {
             {courseItems.length === 0 ? (
               <p className="muted-text">No courses saved yet.</p>
             ) : (
-              <div className="table-scroll">
+              <>
+                <p className="table-swipe-hint">
+                  Swipe table horizontally to compare all columns →
+                </p>
+                <div className="table-scroll">
                 <table className="compare-table">
                   <thead>
                     <tr>
@@ -206,6 +210,7 @@ export default function SavedPage() {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </section>
 
@@ -222,7 +227,11 @@ export default function SavedPage() {
             {universityItems.length === 0 ? (
               <p className="muted-text">No universities saved yet.</p>
             ) : (
-              <div className="table-scroll">
+              <>
+                <p className="table-swipe-hint">
+                  Swipe table horizontally to compare all columns →
+                </p>
+                <div className="table-scroll">
                 <table className="compare-table">
                   <thead>
                     <tr>
@@ -309,6 +318,7 @@ export default function SavedPage() {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </section>
         </div>

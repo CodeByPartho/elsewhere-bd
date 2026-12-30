@@ -188,3 +188,14 @@ export function ShieldCheckIcon(props: IconProps) {
     </BaseIcon>
   );
 }
+
+export function SlidersIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M4 7h16" />
+      <path d="M4 17h16" />
+      <circle cx="9" cy="7" r="2.2" fill="var(--surface)" />
+      <circle cx="15" cy="17" r="2.2" fill="var(--surface)" />
+    </BaseIcon>
+  );
+}

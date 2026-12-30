@@ -115,7 +115,7 @@ export default function SearchClient() {
           </button>
         </div>
       ) : (
-        <div style={{ display: "grid", gap: "2.6rem" }}>
+        <div className="stack-sections">
           {show("universities") && (
             <section>
               <div className="results-toolbar">
